@@ -1,0 +1,40 @@
+{
+  "name": "notehunter",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI-driven rhythm game prototype based on the NoteHunter PRD.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fatC210/NoteHunter.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/fatC210/NoteHunter/issues"
+  },
+  "homepage": "https://github.com/fatC210/NoteHunter#readme",
+  "dependencies": {
+    "i18next": "^26.0.7",
+    "idb": "^8.0.3",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "react-i18next": "^17.0.4",
+    "react-router-dom": "^7.14.2",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.10"
+  }
+}

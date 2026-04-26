@@ -1,0 +1,48 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="emberGradient" x1="24" y1="20" x2="106" y2="104" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB347"/>
+      <stop offset="0.48" stop-color="#FF7A00"/>
+      <stop offset="1" stop-color="#FF4D6D"/>
+    </linearGradient>
+    <radialGradient id="glowGradient" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(44 34) rotate(41.9872) scale(68.3195)">
+      <stop stop-color="#FFD166" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFD166" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="logoShadow" x="6" y="8" width="116" height="116" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="10"/>
+      <feGaussianBlur stdDeviation="9"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.141176 0 0 0 0 0.0823529 0 0 0 0 0.0392157 0 0 0 0.42 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#logoShadow)">
+    <rect x="18" y="18" width="92" height="92" rx="30" fill="#1B1715"/>
+    <rect x="18.75" y="18.75" width="90.5" height="90.5" rx="29.25" stroke="url(#emberGradient)" stroke-opacity="0.28" stroke-width="1.5"/>
+
+    <circle cx="64" cy="64" r="34" fill="url(#glowGradient)" opacity="0.9"/>
+    <circle cx="64" cy="64" r="33" stroke="url(#emberGradient)" stroke-width="3"/>
+    <circle cx="64" cy="64" r="20" stroke="#F5F1E8" stroke-opacity="0.18" stroke-width="2"/>
+
+    <path d="M64 26V36" stroke="#FFD166" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M64 92V102" stroke="#FFD166" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M26 64H36" stroke="#FFD166" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M92 64H102" stroke="#FFD166" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round"/>
+
+    <path d="M73 30C82.5 30 90 34.6 94 41.3C87.7 39.5 82.3 40 77.5 42.7C72.4 45.7 69.3 50.5 67.7 56.9L67.6 31.8C69.3 30.6 71.2 30 73 30Z" fill="url(#emberGradient)"/>
+    <rect x="60.5" y="31" width="10.5" height="44" rx="5.25" fill="url(#emberGradient)"/>
+    <ellipse cx="53" cy="80" rx="18" ry="14" transform="rotate(-19 53 80)" fill="url(#emberGradient)"/>
+    <ellipse cx="53" cy="80" rx="10" ry="7.75" transform="rotate(-19 53 80)" fill="#1B1715" fill-opacity="0.2"/>
+
+    <circle cx="92" cy="36" r="4.5" fill="#FFD166"/>
+    <path d="M92 28V31" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+    <path d="M92 41V44" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+    <path d="M84 36H87" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+    <path d="M97 36H100" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

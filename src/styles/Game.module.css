@@ -1,0 +1,520 @@
+.gameShell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.statCard,
+.gameplayCard,
+.emptyState {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--card-glow);
+}
+
+.statCard {
+  flex: 1 1 0;
+  min-width: 112px;
+  display: grid;
+  gap: 4px;
+  padding: clamp(12px, 1.6vw, 16px);
+}
+
+.statCard span {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.1;
+}
+
+.statCard strong {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  line-height: 1;
+}
+
+.controlRow {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.gameplayCard {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  padding: clamp(12px, 2vw, 20px);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+  gap: 12px;
+  background: var(--gameplay-card-background);
+}
+
+.gameInfoBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.gameHint {
+  margin: 0;
+  color: var(--text-muted);
+  max-width: 26ch;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.keyHintPanel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: center;
+  margin-left: auto;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, white 12%);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--panel-strong) 90%, white 10%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.64),
+    0 10px 22px rgba(255, 184, 103, 0.08);
+}
+
+.keyHintLabel {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.keyHintRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.keyHint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-strong) 88%, transparent);
+  font-family: var(--font-label);
+  font-weight: 700;
+}
+
+.laneBoard {
+  --note-inset: clamp(8px, 1vw, 10px);
+  --note-height: 64px;
+  --row-gap: 2px;
+  --row-offset: 0px;
+  display: grid;
+  position: relative;
+  grid-row: 2;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border-radius: calc(var(--radius-card) - 8px);
+  background: var(--playfield-board-background);
+  overflow: hidden;
+}
+
+.lane {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--playfield-lane-background);
+  background-position:
+    0 0,
+    0 0,
+    0 0;
+  box-shadow: var(--playfield-lane-shadow);
+}
+
+.laneImpact,
+.judgmentLine {
+  position: absolute;
+  right: 12px;
+  left: 12px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--secondary), var(--primary));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--secondary) 50%, transparent);
+}
+
+.judgmentLine {
+  right: var(--note-inset);
+  left: var(--note-inset);
+  height: var(--note-height);
+  border: 1px solid var(--judgment-surface-border);
+  border-radius: 12px;
+  background: var(--judgment-surface-background);
+  box-shadow: var(--judgment-surface-shadow);
+  bottom: 80px;
+  z-index: 0;
+}
+
+.judgmentLineActive {
+  animation: judgmentPulse 220ms ease-out;
+}
+
+.laneImpact {
+  right: var(--note-inset);
+  left: var(--note-inset);
+  height: var(--note-height);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--fx-fill-start), var(--fx-fill-end));
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.32) inset,
+    0 8px 18px color-mix(in srgb, var(--fx-glow) 40%, transparent);
+  opacity: 0;
+  transform: scale(1);
+  transform-origin: center bottom;
+  pointer-events: none;
+  z-index: 2;
+  animation: laneImpact 240ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.tile {
+  position: absolute;
+  right: var(--note-inset);
+  left: var(--note-inset);
+  height: var(--note-height);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--primary), var(--secondary));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 18px color-mix(in srgb, var(--primary) 26%, transparent);
+  z-index: 1;
+}
+
+.judgeBadge {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  min-width: 132px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  letter-spacing: 0.08em;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 3;
+  animation: judgeBadgeRise 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.judgePerfect {
+  --fx-fill-start: color-mix(in srgb, var(--accent) 92%, white 8%);
+  --fx-fill-end: color-mix(in srgb, var(--primary) 86%, white 14%);
+  --fx-glow: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 64%, transparent);
+  color: #6f3b00;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 72%, white 28%), color-mix(in srgb, var(--primary) 72%, white 28%));
+  box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.judgeGood {
+  --fx-fill-start: color-mix(in srgb, var(--primary) 72%, white 28%);
+  --fx-fill-end: color-mix(in srgb, var(--secondary) 62%, white 38%);
+  --fx-glow: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 56%, transparent);
+  color: #7b3000;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 62%, white 38%), color-mix(in srgb, var(--secondary) 56%, white 44%));
+  box-shadow: 0 0 28px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.judgeOk {
+  --fx-fill-start: color-mix(in srgb, var(--secondary) 52%, white 48%);
+  --fx-fill-end: color-mix(in srgb, var(--accent) 46%, white 54%);
+  --fx-glow: var(--secondary);
+  border-color: color-mix(in srgb, var(--secondary) 48%, transparent);
+  color: #7b2440;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--secondary) 44%, white 56%), color-mix(in srgb, var(--accent) 42%, white 58%));
+  box-shadow: 0 0 24px color-mix(in srgb, var(--secondary) 24%, transparent);
+}
+
+.judgeMiss {
+  --fx-fill-start: color-mix(in srgb, var(--danger) 44%, white 56%);
+  --fx-fill-end: color-mix(in srgb, var(--secondary) 42%, white 58%);
+  --fx-glow: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 48%, transparent);
+  color: #7e2131;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--danger) 42%, white 58%), color-mix(in srgb, var(--secondary) 38%, white 62%));
+  box-shadow: 0 0 24px color-mix(in srgb, var(--danger) 24%, transparent);
+}
+
+.hitEffect {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+}
+
+.hitRipple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  border: 2px solid color-mix(in srgb, var(--fx-glow) 52%, white 48%);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: hitRipple 340ms ease-out forwards;
+}
+
+.hitLabel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  min-width: 96px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--fx-glow) 34%, transparent);
+  font-family: var(--font-label);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  animation: hitLabel 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hitParticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--particle-size);
+  height: var(--particle-size);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: hitParticle 360ms ease-out forwards;
+  animation-delay: var(--particle-delay);
+}
+
+.playfieldFlash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at var(--flash-x, 50%) calc(100% - 104px),
+      color-mix(in srgb, var(--accent) 34%, white 66%) 0%,
+      color-mix(in srgb, var(--primary) 20%, transparent) 18%,
+      transparent 38%
+    );
+  z-index: 3;
+  will-change: opacity, transform;
+  animation: playfieldFlash 180ms ease-out forwards;
+}
+
+.primaryButton,
+.secondaryButton,
+.finishButton {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  white-space: nowrap;
+}
+
+.primaryButton {
+  color: var(--button-text);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+
+.secondaryButton,
+.finishButton {
+  color: var(--text);
+  background: transparent;
+}
+
+.finishButton {
+  width: fit-content;
+}
+
+.emptyState {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 24px;
+}
+
+@keyframes judgmentPulse {
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(0.98);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes laneImpact {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.9) translateY(8px);
+  }
+}
+
+@keyframes judgeBadgeRise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.92);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  82% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -16px) scale(0.98);
+  }
+}
+
+@keyframes hitRipple {
+  0% {
+    opacity: 0.4;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3);
+  }
+}
+
+@keyframes hitLabel {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.9);
+  }
+
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -18px) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -38px) scale(1);
+  }
+}
+
+@keyframes hitParticle {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--particle-dx)), calc(-50% + var(--particle-dy))) scale(1);
+  }
+}
+
+@keyframes playfieldFlash {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.98);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@media (max-width: 960px) {
+  .gameShell {
+    gap: 12px;
+  }
+
+  .controlRow {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+
+  .gameplayCard {
+    gap: 10px;
+  }
+
+  .gameInfoBar {
+    align-items: stretch;
+  }
+
+  .keyHintPanel {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .laneBoard {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .statCard {
+    min-width: calc(50% - 6px);
+  }
+
+  .primaryButton,
+  .secondaryButton,
+  .finishButton {
+    padding: 9px 14px;
+  }
+}

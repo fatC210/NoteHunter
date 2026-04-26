@@ -1,0 +1,150 @@
+.loadingOverlay,
+.loadingFullscreen,
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 6, 15, 0.5);
+  backdrop-filter: blur(10px);
+}
+
+.loadingOverlay {
+  inset: auto 24px 24px auto;
+  background: transparent;
+  place-items: end;
+}
+
+.loadingCard,
+.modalCard,
+.toast {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel-strong);
+  box-shadow: var(--card-glow);
+}
+
+.loadingCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-top-color: var(--primary);
+  border-radius: 999px;
+  animation: spin 0.9s linear infinite;
+}
+
+.modalCard {
+  width: min(460px, calc(100vw - 32px));
+  padding: 20px;
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.ghostButton {
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  font-size: 1.4rem;
+}
+
+.gradeBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding: 10px 12px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+}
+
+.gradeSSS,
+.gradeSS {
+  background: linear-gradient(135deg, #facc15, #f59e0b);
+  color: #2a1700;
+}
+
+.gradeS {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: var(--button-text);
+}
+
+.gradeA {
+  background: linear-gradient(135deg, #60a5fa, #38bdf8);
+  color: #06192f;
+}
+
+.gradeB {
+  background: linear-gradient(135deg, #34d399, #10b981);
+  color: #04221b;
+}
+
+.gradeC,
+.gradeD {
+  background: linear-gradient(135deg, #64748b, #334155);
+  color: #f8fafc;
+}
+
+.levelCard {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  text-align: left;
+  color: var(--text);
+  background: var(--panel);
+  box-shadow: var(--card-glow);
+}
+
+.levelLocked {
+  opacity: 0.55;
+}
+
+.levelReady {
+  outline: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.levelPending {
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+}
+
+.levelHeader,
+.levelMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.toastViewport {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  display: grid;
+  gap: 10px;
+}
+
+.toast {
+  min-width: 220px;
+  padding: 14px 16px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

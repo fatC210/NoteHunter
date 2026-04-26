@@ -1,7 +1,7 @@
 # 📋 NoteHunter 产品需求文档 (PRD)
 
-**文档版本**：v1.3
-**编写日期**：2026-04-24
+**文档版本**：v1.4
+**编写日期**：2026-04-26
 **产品形态**：纯前端 Web 小游戏
 
 ---
@@ -14,8 +14,8 @@
 | --- | --- |
 | **产品名称** | NoteHunter |
 | **产品 Slogan** | AI 驱动的节奏游戏，每一首都是独一无二 |
-| **产品定位** | 基于 ElevenLabs AI 音乐生成能力的双玩法节奏游戏 |
-| **目标平台** | 桌面端浏览器（键盘 + 鼠标） |
+| **产品定位** | 基于 ElevenLabs AI 音乐生成能力的单玩法节奏游戏 |
+| **目标平台** | 桌面端浏览器（键盘） |
 | **用户体系** | 无需登录，所有数据本地存储 |
 | **商业模式** | 开源/自部署，用户自备 ElevenLabs API Key |
 
@@ -26,12 +26,12 @@
 | 休闲玩家 | 随时打开玩两把，操作简单 |
 | 音游爱好者 | 追求高分、挑战更高难度关卡 |
 | 音乐创作者 | 体验 AI 生成音乐，下载喜欢的曲目 |
-| 学生/儿童 | 音乐节奏启蒙，识别五线谱 |
+| 学生/儿童 | 音乐节奏启蒙，熟悉节拍与键位 |
 
 ### 1.3 核心价值主张
 
 1. **每一局都是新体验** —— AI 实时生成的独一无二的曲目
-2. **双玩法覆盖** —— 键盘派（别踩白块）+ 鼠标派（五线谱捕手）
+2. **单玩法做深** —— 专注键盘派 BlackBeat，强化键位与节奏反馈
 3. **无需注册** —— 纯本地游戏，数据私有，API Key 本地保存
 4. **可收藏可下载** —— 喜欢的曲子可永久保存并导出 MP3
 
@@ -102,38 +102,7 @@
 | **OK** | < 60px | 25 + combo × 2 | combo +1 |
 | **Miss** | 漏按 / 按错 | 0 | combo 清零 |
 
-### 2.2 玩法二：StaffCatcher（音阶捕手）
-
-**操作方式**：鼠标点击
-
-**玩法规则**：
-
-- 界面底部固定横向五线谱
-- 彩色音符圆圈从顶部掉落，落向五线谱的指定位置（线或间）
-- 玩家在音符落入击打区时**鼠标点击**音符
-- 不同位置的音符对应不同音高（C 大调音阶），命中时播放该音符
-- 累计总分制，乐曲结束评级
-
-**每个难度固定 10 关**，同一难度下谱面密度和速度随关卡略微递增。
-
-### 2.2.1 难度与音符规则
-
-| 难度 | 同时存在音符上限 | 音符下落速度 | 是否双音符（和弦） |
-| --- | --- | --- | --- |
-| Easy | 2 | 慢 | 否 |
-| Hard | 4 | 中 | 偶尔 |
-| Expert | 6 | 快 | 频繁 |
-
-### 2.2.2 判定标准
-
-| 判定 | 距目标偏差 | 得分 | 连击 |
-| --- | --- | --- | --- |
-| **Perfect** | < 25px | 100 + combo × 10 | combo +1 |
-| **Good** | < 50px | 60 + combo × 5 | combo +1 |
-| **OK** | < 80px | 25 + combo × 2 | combo +1 |
-| **Miss** | 未点击 | 0 | combo 清零 |
-
-### 2.3 通用评级系统
+### 2.2 通用评级系统
 
 乐曲播放完毕后根据**准确率**给出等级（准确率 = 加权得分 / 理论满分）：
 
@@ -149,7 +118,7 @@
 
 **中途退出规则**：若玩家未完成整首曲子中途退出，则本次游玩**不计等级、不计分**。
 
-### 2.4 节奏同步方案
+### 2.3 节奏同步方案
 
 - 采用 **大致同步 / 固定 BPM** 方案
 - 生成音乐时通过 prompt 指定 BPM
@@ -170,7 +139,7 @@
 
 ### 3.1 关卡结构 ⭐
 
-**两种玩法 × 三个难度 × 每难度 10 关 = 总计 60 关**
+**单玩法 × 三个难度 × 每难度 10 关 = 总计 30 关**
 
 ```
 BlackBeat 玩法
@@ -182,21 +151,16 @@ BlackBeat 玩法
 ├─ Hard   (Lv1 - Lv10, 6→8键)
 └─ Expert (Lv1 - Lv10, 7→9键)
 
-StaffCatcher 玩法
-├─ Easy   (Lv1 - Lv10)
-├─ Hard   (Lv1 - Lv10)
-└─ Expert (Lv1 - Lv10)
 ```
 
 ### 3.2 关卡解锁规则
 
 | 规则 | 说明 |
 | --- | --- |
-| 初始解锁 | 每个难度的 Lv1（共 6 首内置曲目） |
+| 初始解锁 | 每个难度的 Lv1（共 3 首内置曲目） |
 | 解锁条件 | 当前关卡达到 **S 级以上** 评级 |
 | 解锁动作 | 点击"**下一关**"按钮 → 调用 ElevenLabs API 生成新曲 |
 | 重玩刷分 | 已解锁关卡可无限次重玩，仅保留最高分/最高评级 |
-| 跨玩法 | BlackBeat 的进度与 StaffCatcher **独立** |
 | 通关定义 | 完成某难度的 Lv10 并达 S+（触发通关成就） |
 | 上限 | **每个难度最多 10 关**，Lv10 通关后不再有"下一关"按钮，显示"🏆 已通关" |
 
@@ -207,9 +171,6 @@ StaffCatcher 玩法
 | 内置曲 1 | BlackBeat | Easy | Lv1 | 4 | 30s |
 | 内置曲 2 | BlackBeat | Hard | Lv1 | 6 | 30s |
 | 内置曲 3 | BlackBeat | Expert | Lv1 | 7 | 30s |
-| 内置曲 4 | StaffCatcher | Easy | Lv1 | - | 30s |
-| 内置曲 5 | StaffCatcher | Hard | Lv1 | - | 30s |
-| 内置曲 6 | StaffCatcher | Expert | Lv1 | - | 30s |
 
 内置曲目**也会出现在歌曲库中**，支持下载。
 
@@ -219,7 +180,7 @@ StaffCatcher 玩法
 - **风格选择**：Pop / Classical / Electronic / Jazz / 8-bit / Anime / Random
 - **BPM**：按选定难度自动匹配（玩家不可调）
 - **键数**（仅 BlackBeat）：按当前关卡自动匹配（见 2.1.1 映射表）
-- **命名规则**：`{风格}_{模式}_{难度}_Lv{关卡号}_{时间戳}`，玩家可手动重命名
+- **命名规则**：`{风格}_blackbeat_{难度}_Lv{关卡号}_{时间戳}`，玩家可手动重命名
 
 ### 3.5 进度展示
 
@@ -239,7 +200,7 @@ StaffCatcher 玩法
 ```
 
 - ✓ 已通过，显示最高评级
-- 🔒 未解锁，显示所需键数（Staff 模式不显示键数）
+- 🔒 未解锁，显示所需键数
 - 当前可挑战的下一关按钮高亮（显示"🎵 生成下一关"）
 
 ---
@@ -291,7 +252,7 @@ StaffCatcher 玩法
 | 验证方式 | 失焦时发起一次轻量 API 请求验证 Key 是否有效 |
 | 验证反馈 | ✅ 有效 / ❌ 无效（附错误提示） |
 | 存储位置 | `localStorage`（key: `notehunter_api_key`） |
-| 无 Key 状态 | 仅可游玩 6 首内置曲目，"下一关"按钮禁用并提示 |
+| 无 Key 状态 | 仅可游玩 3 首内置曲目，"下一关"按钮禁用并提示 |
 
 ### 4.5 错误处理
 
@@ -355,17 +316,13 @@ StaffCatcher 玩法
       "hard":   { "unlockedLevel": 1, "completed": false, "scores": {} },
       "expert": { "unlockedLevel": 1, "completed": false, "scores": {} }
     },
-    "staffcatcher": { /* 同上结构 */ }
   },
   "notehunter_achievements": {
     "firstPerfect": true,
     "clear_easy_blackbeat": false,    // 通关 Lv10 解锁
     "clear_hard_blackbeat": false,
     "clear_expert_blackbeat": false,
-    "clear_easy_staffcatcher": false,
-    "clear_hard_staffcatcher": false,
-    "clear_expert_staffcatcher": false,
-    "allClear": false                 // 六条线全部通关
+    "allClear": false                 // 三条难度线全部通关
   }
 }
 ```
@@ -378,7 +335,7 @@ StaffCatcher 玩法
 {
   id: "uuid-xxx",
   name: "Electronic_Hard_Lv2_001",
-  mode: "blackbeat",            // blackbeat | staffcatcher
+  mode: "blackbeat",
   difficulty: "hard",           // easy | hard | expert
   level: 2,                     // 1 - 10
   keyCount: 6,                  // 仅 blackbeat 有效
@@ -415,7 +372,6 @@ StaffCatcher 玩法
 ┌─────────────────────────────────────────┐
 │ 1. 主菜单 (Main Menu)                    │
 │    ├─ BlackBeat 入口                     │
-│    ├─ StaffCatcher 入口                  │
 │    ├─ 歌曲库                             │
 │    ├─ 设置                               │
 │    └─ 帮助                               │
@@ -462,7 +418,7 @@ StaffCatcher 玩法
 ├─────────────────────────────────────────┤
 │ 9. 帮助 (Help)                           │
 │    ├─ 玩法 1 操作说明（含键数动态规则）   │
-│    ├─ 玩法 2 操作说明                    │
+│    ├─ BlackBeat 键位与判定说明           │
 │    ├─ 评级规则                           │
 │    └─ ElevenLabs API Key 获取指引        │
 └─────────────────────────────────────────┘
@@ -507,7 +463,7 @@ StaffCatcher 玩法
 | 路由 | React Router v6（Hash 模式） |
 | 状态管理 | Zustand（轻量，适合本项目规模） |
 | 样式方案 | CSS Modules + CSS 变量（主题切换） |
-| 渲染方案 | StaffCatcher 用 Canvas 2D；BlackBeat 用 React 组件 + requestAnimationFrame |
+| 渲染方案 | BlackBeat 用 React 组件 + requestAnimationFrame |
 | 数据库 | IndexedDB（封装 idb 库） |
 | HTTP | 原生 fetch |
 | 代码编辑器 | Zed（用户偏好） |
@@ -528,7 +484,7 @@ notehunter/
 │  │  ├─ ok.mp3
 │  │  ├─ miss.mp3
 │  │  └─ ...
-│  └─ builtin-songs/              # 6 首内置歌曲
+│  └─ builtin-songs/              # 3 首内置歌曲
 │     ├─ blackbeat-easy-1.mp3
 │     └─ ...
 └─ src/
@@ -548,14 +504,11 @@ notehunter/
    │  ├─ beatmapGenerator.ts
    │  └─ judgeEngine.ts
    ├─ games/
-   │  ├─ blackbeat/
-   │  │  ├─ BlackBeatGame.tsx
-   │  │  ├─ Lane.tsx
-   │  │  ├─ Tile.tsx
-   │  │  └─ useBlackBeatLoop.ts
-   │  └─ staffcatcher/
-   │     ├─ StaffCatcherGame.tsx
-   │     └─ useCanvasRenderer.ts
+   │  └─ blackbeat/
+   │     ├─ BlackBeatGame.tsx
+   │     ├─ Lane.tsx
+   │     ├─ Tile.tsx
+   │     └─ useBlackBeatLoop.ts
    ├─ pages/
    │  ├─ MenuPage.tsx
    │  ├─ LevelSelectPage.tsx
@@ -612,9 +565,9 @@ export function resolveKeyCount(
 
 **谱面生成器（beatmapGenerator.ts）**：
 
-- 输入：音频时长、BPM、难度、玩法模式、键数（BlackBeat）、关卡号
-- 输出：按时间戳排列的方块/音符数组
-- 算法：按 BPM 计算节拍点，按密度规则随机分布到列/五线谱位置
+- 输入：音频时长、BPM、难度、键数、关卡号
+- 输出：按时间戳排列的方块数组
+- 算法：按 BPM 计算节拍点，按密度规则随机分布到轨道列
 - 谱面密度随键数、关卡号适度提升（Lv10 比 Lv1 谱面更密）
 
 **音频引擎（audioEngine.ts）**：
@@ -633,7 +586,7 @@ export function resolveKeyCount(
 
 - 解锁下一关：当前关分数达 S+ 且当前关 < 10
 - Lv10 通关：设置 `completed = true`，触发成就
-- 提供 `canUnlockNext(mode, difficulty)` 方法供 UI 判断"下一关"按钮状态
+- 提供 `canUnlockNext(difficulty)` 或等价选择器供 UI 判断"下一关"按钮状态
 
 ---
 
@@ -641,22 +594,22 @@ export function resolveKeyCount(
 
 ### 8.1 功能验收清单
 
-- [ ]  打开即可体验 6 首内置曲目（无 API Key 也能玩）
+- [ ]  打开即可体验 3 首内置曲目（无 API Key 也能玩）
 - [ ]  输入 API Key 失焦自动验证，成功后"下一关"按钮可用
 - [ ]  BlackBeat 键数在 10 关内按映射表正确变化
     - Easy: 4→6
     - Hard: 6→8
     - Expert: 7→9
-- [ ]  每个模式每个难度**最多 10 关**，Lv10 通关后"下一关"按钮变为"已通关"
-- [ ]  两种玩法均可完整游玩并正确评级（含 OK 判定）
+- [ ]  每个难度**最多 10 关**，Lv10 通关后"下一关"按钮变为"已通关"
+- [ ]  BlackBeat 可完整游玩并正确评级（含 OK 判定）
 - [ ]  关卡解锁逻辑正确（需 S+ 才能开下一关）
 - [ ]  中途退出不计等级不计分
 - [ ]  生成的歌曲自动入库，支持下载/重命名/删除
 - [ ]  4 种主题可切换且保存
 - [ ]  按键可按"难度+键数"组合自定义绑定
-- [ ]  帮助页清晰展示两种玩法操作及键数规则
+- [ ]  帮助页清晰展示 BlackBeat 操作及键数规则
 - [ ]  刷新页面后所有进度/设置保留
-- [ ]  通关成就正确触发（6 条线独立 + 全通关徽章）
+- [ ]  通关成就正确触发（3 条难度线独立 + 全通关徽章）
 
 ### 8.2 性能指标
 
@@ -692,7 +645,7 @@ export function resolveKeyCount(
 ```tsx
 // src/constants.ts
 export const DIFFICULTIES = ['easy', 'hard', 'expert'] as const;
-export const MODES = ['blackbeat', 'staffcatcher'] as const;
+export const MODES = ['blackbeat'] as const;
 export const STYLES = ['pop', 'classical', 'electronic', 'jazz', '8bit', 'anime', 'random'] as const;
 export const DURATIONS = [30, 60, 90] as const;
 
@@ -728,8 +681,7 @@ export const UNLOCK_GRADE = 'S';
 
 // 判定阈值（像素）
 export const JUDGE_THRESHOLDS = {
-  blackbeat:    { perfect: 15, good: 35, ok: 60 },
-  staffcatcher: { perfect: 25, good: 50, ok: 80 },
+  blackbeat: { perfect: 15, good: 35, ok: 60 },
 } as const;
 
 // 得分公式
