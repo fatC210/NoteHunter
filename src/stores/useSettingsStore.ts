@@ -19,7 +19,7 @@ interface SettingsActions {
 
 const initialState: SettingsState = {
   theme: 'dark-neon',
-  language: 'zh-CN',
+  language: 'en-US',
   masterVolume: 0.85,
   sfxVolume: 1,
   musicVolume: 0.75,
