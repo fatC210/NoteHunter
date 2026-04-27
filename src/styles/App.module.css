@@ -1,4 +1,7 @@
 .app {
+  --shell-width: min(1240px, calc(100% - 48px));
+  --header-offset: 24px;
+  --header-reserved-space: 132px;
   min-height: 100vh;
   min-height: 100dvh;
   position: relative;
@@ -15,6 +18,12 @@
 }
 
 .appHome {
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+.appResult {
   height: 100dvh;
   min-height: 100dvh;
   overflow: hidden;
@@ -37,15 +46,17 @@
 }
 
 .header {
-  position: sticky;
-  top: 16px;
+  position: fixed;
+  top: var(--header-offset);
+  left: 50%;
+  width: var(--shell-width);
+  transform: translateX(-50%);
   z-index: 10;
   display: grid;
   grid-template-columns: 1.2fr 1fr auto;
   gap: 16px;
   align-items: center;
-  padding: 18px 24px;
-  margin-bottom: 24px;
+  padding: 16px 22px;
   border: 1px solid var(--border);
   border-radius: calc(var(--radius-card) + 8px);
   background: var(--bg-soft);
@@ -80,8 +91,8 @@
 }
 
 .logoTitle {
-  font-size: 2rem;
-  line-height: 0.88;
+  font-size: 1.45rem;
+  line-height: 0.96;
 }
 
 .brandMark {
@@ -92,8 +103,8 @@
 
 .slogan {
   max-width: 32ch;
-  font-size: 1rem;
-  line-height: 1.15;
+  font-size: 0.82rem;
+  line-height: 1.3;
 }
 
 .nav {
@@ -103,7 +114,8 @@
 }
 
 .navLink {
-  padding: 10px 14px;
+  padding: 9px 13px;
+  font-size: 0.98rem;
   border-radius: 999px;
 }
 
@@ -143,6 +155,7 @@
 .switchActive,
 .secondaryButton {
   padding: 10px 14px;
+  font-size: 0.96rem;
   color: var(--text);
   background: transparent;
 }
@@ -156,7 +169,7 @@
 
 .primaryButton,
 .secondaryButton {
-  padding: 12px 18px;
+  padding: 11px 17px;
 }
 
 .main {
@@ -164,6 +177,16 @@
   margin: 0 auto;
   flex: 1 1 auto;
   min-height: 0;
+}
+
+.mainWithHeader {
+  padding-top: var(--header-reserved-space);
+}
+
+.resultMain {
+  height: 100%;
+  padding-top: calc(var(--header-reserved-space) - 24px);
+  overflow: hidden;
 }
 
 .gameMain {
@@ -267,14 +290,14 @@
 
 .menuHeroCopy {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .menuHeadline {
   font-family: var(--font-display);
-  font-size: clamp(3.2rem, 8vw, 5.4rem);
-  line-height: 0.86;
-  letter-spacing: 0.04em;
+  font-size: clamp(2rem, 4.8vw, 3.25rem);
+  line-height: 0.98;
+  letter-spacing: 0.02em;
   color: var(--heading);
 }
 
@@ -301,14 +324,14 @@
 .menuPanelKicker,
 .menuMetaRow span,
 .menuDifficultyHeader span {
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .menuStatCard strong {
-  font-size: 1.7rem;
+  font-size: 1.45rem;
   line-height: 1;
   color: var(--heading);
   font-variant-numeric: tabular-nums;
@@ -337,6 +360,8 @@
 
 .menuPanelHeading h2,
 .menuPanelHeading h3 {
+  font-size: clamp(1.3rem, 2vw, 1.75rem);
+  line-height: 1.06;
   color: var(--heading);
 }
 
@@ -350,6 +375,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--secondary) 12%, transparent);
   color: var(--heading);
+  font-size: 0.92rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -411,6 +437,7 @@
 }
 
 .menuDifficultyCard p {
+  font-size: 0.94rem;
   color: var(--text-muted);
 }
 
@@ -506,12 +533,20 @@
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--secondary);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
 }
 
 .pageSection {
   display: grid;
   gap: 18px;
+}
+
+.resultSection {
+  height: 100%;
+  min-height: 0;
+  align-content: stretch;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
 }
 
 .settingsSection {
@@ -647,6 +682,73 @@
   margin: 0;
 }
 
+.settingsSliderTrack {
+  --slider-percent: 50%;
+  height: 12px;
+  border-radius: 999px;
+  appearance: none;
+  cursor: pointer;
+  accent-color: var(--primary);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--primary) 94%, white 6%) 0%,
+      color-mix(in srgb, var(--secondary) 68%, var(--primary)) var(--slider-percent),
+      color-mix(in srgb, var(--panel-strong) 92%, black 8%) var(--slider-percent),
+      color-mix(in srgb, var(--panel-strong) 92%, black 8%) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--border) 88%, transparent),
+    inset 0 1px 3px color-mix(in srgb, black 20%, transparent);
+}
+
+.settingsSliderTrack::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.settingsSliderTrack::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -4px;
+  border: 2px solid color-mix(in srgb, var(--panel) 88%, white 12%);
+  border-radius: 999px;
+  appearance: none;
+  background: linear-gradient(135deg, var(--heading), color-mix(in srgb, var(--accent) 42%, white 58%));
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--primary) 24%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.settingsSliderTrack::-moz-range-track {
+  height: 12px;
+  border: 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--primary) 94%, white 6%) 0%,
+      color-mix(in srgb, var(--secondary) 68%, var(--primary)) var(--slider-percent),
+      color-mix(in srgb, var(--panel-strong) 92%, black 8%) var(--slider-percent),
+      color-mix(in srgb, var(--panel-strong) 92%, black 8%) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--border) 88%, transparent),
+    inset 0 1px 3px color-mix(in srgb, black 20%, transparent);
+}
+
+.settingsSliderTrack::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 2px solid color-mix(in srgb, var(--panel) 88%, white 12%);
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--heading), color-mix(in srgb, var(--accent) 42%, white 58%));
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--primary) 24%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
 .settingsBindingCard {
   grid-column: 1 / -1;
   grid-template-rows: auto minmax(0, 1fr);
@@ -654,48 +756,118 @@
 
 .resultDashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.95fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.98fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
   align-items: stretch;
+  min-height: 0;
+}
+
+.resultHero {
+  align-items: center;
+}
+
+.resultHeroCopy {
+  display: grid;
+  gap: 4px;
+}
+
+.resultHeroCopy h2 {
+  font-size: clamp(1.28rem, 2.15vw, 1.72rem);
+  line-height: 1;
+  color: var(--heading);
+}
+
+.resultJudgeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resultJudgeHeader strong {
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--heading);
+}
+
+.resultScoreGroup {
+  display: grid;
+}
+
+.resultScoreStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 28px);
+  min-height: 0;
+  width: 100%;
+}
+
+.resultScoreCopy {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.resultScoreLabel {
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--heading);
+}
+
+.resultGradeWrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: stretch;
+  flex: none;
+  justify-self: end;
 }
 
 .resultSpotlight {
   display: grid;
-  gap: 18px;
-  padding: 24px 26px;
+  grid-template-rows: auto auto;
+  align-content: start;
+  gap: 0;
+  min-height: 0;
+  padding: 20px 22px;
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--primary) 8%, var(--panel)) 0%, var(--panel) 56%),
     var(--panel);
 }
 
-.resultMetricLabel {
-  margin: 0;
-  font-size: 0.88rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+.resultScoreValue {
+  font-family: var(--font-body);
+  font-size: clamp(1.92rem, 3.6vw, 2.72rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--heading);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-.resultScoreValue {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 6vw, 4.8rem);
-  line-height: 0.9;
-  color: var(--heading);
-  font-variant-numeric: tabular-nums;
+.resultMetaGroup {
+  margin-top: clamp(28px, 3vw, 36px);
 }
 
 .resultMetaRow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: auto;
   gap: 12px;
+  min-height: 0;
+  align-self: start;
 }
 
 .resultMetaItem,
 .resultRecordBadge {
   display: grid;
   gap: 6px;
-  min-height: 92px;
-  padding: 14px 16px;
+  min-height: clamp(136px, 14vw, 152px);
+  align-content: space-between;
+  padding: 16px 18px;
   border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
   border-radius: calc(var(--radius-card) - 10px);
   background: color-mix(in srgb, var(--panel-strong) 86%, transparent);
@@ -729,29 +901,25 @@
 
 .resultJudgePanel {
   display: grid;
-  gap: 14px;
+  grid-template-rows: auto auto auto;
+  gap: 10px;
+  min-height: 0;
   align-content: start;
-  padding: 22px;
-}
-
-.resultJudgeHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  padding: 18px;
+  height: 100%;
 }
 
 .resultJudgeGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .resultJudgeCard {
   display: grid;
-  gap: 10px;
-  min-height: 108px;
-  padding: 16px 18px;
+  gap: 6px;
+  min-height: 78px;
+  padding: 12px 14px;
   border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
   border-radius: calc(var(--radius-card) - 10px);
   background: color-mix(in srgb, var(--panel-strong) 84%, transparent);
@@ -763,9 +931,25 @@
 }
 
 .resultJudgeCard strong {
-  font-size: 2rem;
+  font-size: 1.75rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+
+.resultUnlockNotice {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--success) 22%, var(--border));
+  border-radius: calc(var(--radius-card) - 10px);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--success) 14%, transparent), transparent 72%),
+    color-mix(in srgb, var(--panel-strong) 90%, transparent);
+}
+
+.resultActions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  width: 100%;
 }
 
 .resultJudgePerfect strong {
@@ -820,6 +1004,26 @@
   gap: 16px;
   align-items: center;
   padding: 18px;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.libraryRow:hover,
+.libraryRow:focus-visible {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--primary) 9%, transparent), transparent 72%),
+    var(--panel);
+}
+
+.libraryRow:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 36%, transparent);
+  outline-offset: 3px;
 }
 
 .libraryInfo {
@@ -891,10 +1095,25 @@
     color 180ms ease;
 }
 
+.libraryActionButton {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
 .libraryTitleRow:hover .libraryRenameButton,
 .libraryRow:hover .libraryRenameButton,
 .libraryTitleRow:focus-within .libraryRenameButton,
-.libraryRow:focus-within .libraryRenameButton {
+.libraryRow:focus-within .libraryRenameButton,
+.libraryRow:hover .libraryActionButton,
+.libraryRow:focus-within .libraryActionButton,
+.libraryActionButton:focus-visible {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
@@ -918,6 +1137,10 @@
 }
 
 @media (max-width: 1024px) {
+  .app {
+    --header-reserved-space: 220px;
+  }
+
   .header,
   .heroGrid,
   .menuHeroGrid,
@@ -931,7 +1154,7 @@
   }
 
   .logoTitle {
-    font-size: 1.75rem;
+    font-size: 1.32rem;
   }
 
   .nav {
@@ -965,6 +1188,18 @@
     padding: 22px;
   }
 
+  .resultSection {
+    height: auto;
+  }
+
+  .resultMain {
+    padding-top: calc(var(--header-reserved-space) - 16px);
+  }
+
+  .resultScoreStage {
+    gap: 16px;
+  }
+
   .appGame {
     padding: 12px;
   }
@@ -972,11 +1207,13 @@
 
 @media (max-width: 720px) {
   .app {
+    --shell-width: calc(100% - 32px);
+    --header-offset: 16px;
+    --header-reserved-space: 232px;
     padding: 16px;
   }
 
   .header {
-    top: 0;
     padding: 16px;
   }
 
@@ -990,12 +1227,39 @@
     padding: 20px;
   }
 
+  .resultMain {
+    padding-top: calc(var(--header-reserved-space) - 12px);
+  }
+
+  .resultMetaGroup {
+    margin-top: 18px;
+  }
+
+  .resultMetaItem,
+  .resultRecordBadge {
+    min-height: 104px;
+    padding: 16px 18px;
+  }
+
+  .resultSpotlight {
+    grid-template-rows: auto auto auto;
+  }
+
+  .resultScoreStage {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 18px;
+  }
+
+  .resultActions > * {
+    flex: 1 1 0;
+  }
+
   .resultScoreValue {
-    font-size: clamp(2.6rem, 15vw, 3.6rem);
+    font-size: clamp(1.74rem, 10vw, 2.2rem);
   }
 
   .menuHeadline {
-    font-size: clamp(2.8rem, 15vw, 4rem);
+    font-size: clamp(1.9rem, 11vw, 2.7rem);
   }
 
   .menuHeroCard,
@@ -1017,7 +1281,8 @@
 }
 
 @media (hover: none), (pointer: coarse) {
-  .libraryRenameButton {
+  .libraryRenameButton,
+  .libraryActionButton {
     opacity: 1;
     pointer-events: auto;
     transform: translateY(0);

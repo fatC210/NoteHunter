@@ -10,6 +10,7 @@ import styles from '../styles/App.module.css';
 export function MenuPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const appName = t('app.title');
   const progress = useProgressStore((state) => state.progress.blackbeat);
   const [songs, setSongs] = useState<SongRecord[]>([]);
 
@@ -77,7 +78,7 @@ export function MenuPage() {
         <div className={styles.menuHeroCard}>
           <div className={styles.menuHeroCopy}>
             <p className={styles.kicker}>{t('menu.eyebrow')}</p>
-            <h1 className={styles.menuHeadline}>NoteHunter</h1>
+            <h1 className={styles.menuHeadline}>{appName}</h1>
           </div>
           <div className={styles.heroActions}>
             <button className={styles.primaryButton} onClick={() => navigate('/levels')} type="button">

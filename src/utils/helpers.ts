@@ -1,6 +1,11 @@
 import { BPM_MAP } from '../constants';
 import type { Difficulty, Mode, SongStyle } from '../types';
 
+const KEY_CODE_LABELS: Record<string, string> = {
+  Semicolon: ';',
+  Space: 'Space',
+};
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
@@ -14,8 +19,9 @@ export function formatSeconds(seconds: number): string {
 }
 
 export function formatKeyCode(code: string): string {
-  if (code === 'Space') {
-    return 'Space';
+  const mapped = KEY_CODE_LABELS[code];
+  if (mapped) {
+    return mapped;
   }
 
   return code.replace('Key', '').replace('Digit', '');
@@ -54,7 +60,7 @@ export function buildPrompt(
 ): string {
   const styleText = style === 'random' ? 'inventive genre-blending' : style;
   return [
-    `Compose a brand-new original instrumental rhythm game soundtrack in a ${styleText} style.`,
+    `Compose a brand-new original rhythm game track in a ${styleText} style.`,
     `Target ${BPM_MAP[difficulty]} BPM and ${duration} seconds total length.`,
     `Difficulty profile: ${difficulty}. ${DIFFICULTY_PROMPTS[difficulty]}.`,
     `Gameplay profile: ${MODE_PROMPTS[mode]}.`,

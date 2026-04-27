@@ -6,24 +6,141 @@
 }
 
 .bindingFilters {
-  grid-template-columns: minmax(160px, 220px) minmax(120px, 160px) max-content;
+  grid-template-columns: minmax(0, 1fr) max-content;
   align-items: center;
-  justify-content: space-between;
+  gap: 16px;
 }
 
-.bindingFilters select,
+.bindingFilterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.bindingFilterGroup > .bindingSelectShell:first-child {
+  width: min(100%, 220px);
+}
+
+.bindingFilterGroup > .bindingSelectShell:last-child {
+  width: min(100%, 140px);
+}
+
 .secondaryButton,
 .bindingChip {
   border: 1px solid var(--border);
-  border-radius: var(--radius-button);
   color: var(--text);
   background: var(--panel-strong);
 }
 
-.bindingFilters select,
 .secondaryButton {
   min-height: 48px;
+}
+
+.secondaryButton {
+  padding: 10px 16px;
+  border-radius: var(--radius-button);
+}
+
+.bindingSelectShell {
+  position: relative;
+}
+
+.bindingSelectTrigger {
+  width: 100%;
+  min-height: 48px;
+  position: relative;
+  padding: 10px 38px 10px 16px;
+  border-radius: calc(var(--radius-button) - 4px);
+  border: 1px solid var(--border);
+  color: var(--text);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 82%, white 18%), color-mix(in srgb, var(--panel-strong) 94%, transparent)),
+    var(--panel-strong);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 30%, transparent),
+    0 12px 24px color-mix(in srgb, black 12%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.bindingSelectTrigger:hover,
+.bindingSelectTrigger:focus-visible,
+.bindingSelectTriggerOpen {
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 8%, var(--panel)), color-mix(in srgb, var(--panel-strong) 92%, transparent)),
+    var(--panel-strong);
+}
+
+.bindingSelectValue {
+  color: var(--heading);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.bindingSelectChevron {
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  width: 11px;
+  height: 11px;
+  flex: none;
+  border-right: 2px solid color-mix(in srgb, var(--heading) 80%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--heading) 80%, transparent);
+  transform: translateY(-60%) rotate(45deg);
+  transition: transform 180ms ease;
+}
+
+.bindingSelectTriggerOpen .bindingSelectChevron {
+  transform: translateY(-40%) rotate(-135deg);
+}
+
+.bindingSelectMenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  z-index: 8;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--panel-strong) 96%, white 4%), color-mix(in srgb, var(--panel) 92%, transparent)),
+    var(--panel-strong);
+  box-shadow:
+    0 20px 44px color-mix(in srgb, black 28%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 14%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.bindingSelectOption {
+  width: 100%;
+  min-height: 44px;
   padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
+}
+
+.bindingSelectOption:hover,
+.bindingSelectOption:focus-visible {
+  border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.bindingSelectOptionActive {
+  color: var(--heading);
+  border-color: color-mix(in srgb, var(--secondary) 28%, transparent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--primary) 18%, transparent), color-mix(in srgb, var(--secondary) 12%, transparent)),
+    color-mix(in srgb, var(--panel) 84%, transparent);
 }
 
 .bindingGrid {
@@ -34,7 +151,7 @@
 
 .bindingChip {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   min-height: 120px;
   padding: 16px 18px;
   text-align: left;
@@ -68,10 +185,26 @@
     var(--panel-strong);
 }
 
+.bindingChipHint {
+  margin-top: auto;
+  min-height: 1.3em;
+  font-size: 0.82rem;
+  font-style: normal;
+  color: color-mix(in srgb, var(--text-muted) 92%, transparent);
+}
+
 @media (max-width: 960px) {
   .bindingFilters {
     grid-template-columns: 1fr;
-    justify-content: stretch;
+  }
+
+  .bindingFilterGroup {
+    width: 100%;
+  }
+
+  .bindingFilterGroup > .bindingSelectShell:first-child,
+  .bindingFilterGroup > .bindingSelectShell:last-child {
+    width: 100%;
   }
 
   .bindingGrid {

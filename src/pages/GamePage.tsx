@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { JUDGE_THRESHOLDS, SCORE_FORMULA, UNLOCK_GRADE } from '../constants';
 import { getSong, updateSongBest } from '../db/songDB';
-import { playJudgeSfx, unlockAudio } from '../engine/audio';
+import { unlockAudio } from '../engine/audio';
 import { useProgressStore } from '../stores/useProgressStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import type { BeatmapNote, GameResultPayload, JudgeResult, SongRecord } from '../types';
 import { calculateAccuracy, calculateGrade } from '../utils/grade';
+import { formatKeyCode } from '../utils/helpers';
 import styles from '../styles/Game.module.css';
 
 const SPEED_MAP = {
@@ -17,6 +18,7 @@ const SPEED_MAP = {
 } as const;
 
 type LaneFeedbackState = { pulse: number; result: JudgeResult } | null;
+type CountdownAction = 'start' | 'resume';
 type HitParticle = { id: string; dx: number; dy: number; size: number; delay: number };
 type HitEffect = {
   id: number;
@@ -51,6 +53,8 @@ export function GamePage() {
   const [song, setSong] = useState<SongRecord>();
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [countdownValue, setCountdownValue] = useState<number | null>(null);
+  const [countdownAction, setCountdownAction] = useState<CountdownAction | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -67,6 +71,7 @@ export function GamePage() {
   const audioUrlRef = useRef<string | undefined>(undefined);
   const rafRef = useRef<number | undefined>(undefined);
   const playfieldRef = useRef<HTMLDivElement | null>(null);
+  const countdownTimeoutRef = useRef<number | null>(null);
   const laneFeedbackTimeoutsRef = useRef<number[]>([]);
   const hitEffectTimeoutsRef = useRef<number[]>([]);
   const feedbackPulseRef = useRef(0);
@@ -85,7 +90,6 @@ export function GamePage() {
   const keyBindings = useSettingsStore((state) => state.keyBindings);
   const masterVolume = useSettingsStore((state) => state.masterVolume);
   const musicVolume = useSettingsStore((state) => state.musicVolume);
-  const sfxVolume = useSettingsStore((state) => state.sfxVolume);
 
   useEffect(() => {
     getSong(songId).then((data) => {
@@ -97,6 +101,9 @@ export function GamePage() {
   useEffect(() => () => {
     if (rafRef.current) {
       window.cancelAnimationFrame(rafRef.current);
+    }
+    if (countdownTimeoutRef.current) {
+      window.clearTimeout(countdownTimeoutRef.current);
     }
     laneFeedbackTimeoutsRef.current.forEach((timeout) => {
       window.clearTimeout(timeout);
@@ -141,6 +148,53 @@ export function GamePage() {
       observer.disconnect();
     };
   }, [song?.id]);
+
+  useEffect(() => {
+    if (countdownValue === null || countdownAction === null) {
+      return undefined;
+    }
+
+    countdownTimeoutRef.current = window.setTimeout(() => {
+      if (countdownValue > 1) {
+        setCountdownValue(countdownValue - 1);
+        return;
+      }
+
+      const runCountdownAction = async () => {
+        const audio = audioRef.current;
+        if (!audio) {
+          setCountdownValue(null);
+          setCountdownAction(null);
+          return;
+        }
+
+        try {
+          if (countdownAction === 'start') {
+            audio.currentTime = 0;
+          }
+          await audio.play();
+          if (countdownAction === 'start') {
+            setStarted(true);
+          }
+          setPaused(false);
+          setCountdownValue(null);
+          setCountdownAction(null);
+        } catch {
+          setCountdownValue(null);
+          setCountdownAction(null);
+        }
+      };
+
+      void runCountdownAction();
+    }, 1000);
+
+    return () => {
+      if (countdownTimeoutRef.current) {
+        window.clearTimeout(countdownTimeoutRef.current);
+        countdownTimeoutRef.current = null;
+      }
+    };
+  }, [countdownAction, countdownValue]);
 
   const bindingKey = song?.keyCount ? `${song.difficulty}_${song.keyCount}` : '';
   const bindings = bindingKey ? keyBindings[bindingKey] : [];
@@ -256,8 +310,9 @@ export function GamePage() {
 
     note.judged = true;
     note.result = result;
-    const nextCombo = result === 'miss' ? 0 : comboRef.current + 1;
-    const addedScore = SCORE_FORMULA[result](comboRef.current);
+    const comboBeforeHit = comboRef.current;
+    const nextCombo = result === 'perfect' ? comboBeforeHit + 1 : 0;
+    const addedScore = SCORE_FORMULA[result](comboBeforeHit);
     const nextCounts = {
       ...countsRef.current,
       [result]: countsRef.current[result] + 1,
@@ -273,7 +328,6 @@ export function GamePage() {
     setScore(scoreRef.current);
     setCounts(nextCounts);
     triggerJudgeFeedback(result, note.lane);
-    playJudgeSfx(result, masterVolume * sfxVolume);
     setVersion((value) => value + 1);
   };
 
@@ -282,6 +336,12 @@ export function GamePage() {
       return;
     }
     finishedRef.current = true;
+    if (countdownTimeoutRef.current) {
+      window.clearTimeout(countdownTimeoutRef.current);
+      countdownTimeoutRef.current = null;
+    }
+    setCountdownValue(null);
+    setCountdownAction(null);
     audioRef.current?.pause();
     const accuracy = calculateAccuracy(countsRef.current);
     const grade = calculateGrade(accuracy);
@@ -370,7 +430,6 @@ export function GamePage() {
         setCombo(0);
         comboRef.current = 0;
         triggerJudgeFeedback('miss', lane);
-        playJudgeSfx('miss', masterVolume * sfxVolume);
         return;
       }
 
@@ -404,27 +463,43 @@ export function GamePage() {
   };
 
   const beginGame = async (): Promise<void> => {
+    if (started || countdownValue !== null) {
+      return;
+    }
+
     await unlockAudio();
+    audioRef.current?.pause();
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+    }
     const audioUrl = URL.createObjectURL(song.audioBlob);
     audioUrlRef.current = audioUrl;
     const audio = new Audio(audioUrl);
+    audio.preload = 'auto';
     audio.volume = masterVolume * musicVolume;
     audioRef.current = audio;
-    await audio.play();
-    setStarted(true);
-    setPaused(false);
+    audio.load();
+    setCountdownAction('start');
+    setCountdownValue(3);
   };
 
   const togglePause = async (): Promise<void> => {
-    if (!audioRef.current) {
+    if (!audioRef.current || countdownValue !== null) {
       return;
     }
     if (paused) {
-      await audioRef.current.play();
+      setCountdownAction('resume');
+      setCountdownValue(3);
     } else {
       audioRef.current.pause();
+      setCountdownAction(null);
+      setCountdownValue(null);
+      if (countdownTimeoutRef.current) {
+        window.clearTimeout(countdownTimeoutRef.current);
+        countdownTimeoutRef.current = null;
+      }
+      setPaused(true);
     }
-    setPaused((value) => !value);
   };
 
   return (
@@ -444,11 +519,21 @@ export function GamePage() {
         </div>
         <div className={styles.controlRow}>
           {!started ? (
-            <button className={styles.primaryButton} onClick={() => void beginGame()} type="button">
+            <button
+              className={styles.primaryButton}
+              disabled={countdownValue !== null}
+              onClick={() => void beginGame()}
+              type="button"
+            >
               {t('common.start')}
             </button>
           ) : (
-            <button className={styles.secondaryButton} onClick={() => void togglePause()} type="button">
+            <button
+              className={styles.secondaryButton}
+              disabled={countdownValue !== null}
+              onClick={() => void togglePause()}
+              type="button"
+            >
               {paused ? t('gameplay.resume') : t('gameplay.pause')}
             </button>
           )}
@@ -476,19 +561,27 @@ export function GamePage() {
           />
         ) : null}
         <div className={styles.gameInfoBar}>
-          {!started ? <p className={styles.gameHint}>{t('gameplay.countdown')}</p> : null}
+          {!started && countdownValue === null ? <p className={styles.gameHint}>{t('gameplay.countdown')}</p> : null}
           <div className={styles.keyHintPanel}>
             <span className={styles.keyHintLabel}>{t('gameplay.keyHints')}</span>
             <div className={styles.keyHintRow}>
               {bindings.map((code, index) => (
                 <span className={styles.keyHint} key={`${code}_${index}`}>
-                  {code.replace('Key', '').replace('Semicolon', ';')}
+                  {formatKeyCode(code)}
                 </span>
               ))}
             </div>
           </div>
         </div>
         <div className={styles.laneBoard} ref={playfieldRef} style={laneBoardStyle}>
+          {countdownValue !== null ? (
+            <div className={styles.countdownOverlay}>
+              <div className={styles.countdownPulse} key={countdownValue}>
+                <span className={styles.countdownCaption}>READY</span>
+                <span className={styles.countdownNumber}>{countdownValue}</span>
+              </div>
+            </div>
+          ) : null}
           {Array.from({ length: laneCount }, (_, lane) => (
             <div className={styles.lane} key={lane}>
               <div

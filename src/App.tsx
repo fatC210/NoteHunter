@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { APP_NAME } from './constants';
 import { useBootstrap } from './hooks/useBootstrap';
 import { useSettingsStore } from './stores/useSettingsStore';
 import { useUiStore } from './stores/useUiStore';
@@ -19,6 +18,7 @@ import styles from './styles/App.module.css';
 function AppShell() {
   const location = useLocation();
   const { t, i18n } = useTranslation();
+  const appName = t('app.title');
   const theme = useSettingsStore((state) => state.theme);
   const language = useSettingsStore((state) => state.language);
   const setTheme = useSettingsStore((state) => state.setTheme);
@@ -41,29 +41,31 @@ function AppShell() {
 
   const isGameRoute = location.pathname.startsWith('/play/');
   const isHomeRoute = location.pathname === '/';
+  const isResultRoute = location.pathname === '/result';
   const isSettingsRoute = location.pathname === '/settings';
+  const showHeader = !isGameRoute;
   const getNavLinkClassName = ({ isActive }: { isActive: boolean }) =>
     `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`.trim();
 
   return (
     <div
-      className={`${styles.app} ${isGameRoute ? styles.appGame : ''} ${isHomeRoute ? styles.appHome : ''} ${isSettingsRoute ? styles.appSettings : ''}`.trim()}
+      className={`${styles.app} ${isGameRoute ? styles.appGame : ''} ${isHomeRoute ? styles.appHome : ''} ${isResultRoute ? styles.appResult : ''} ${isSettingsRoute ? styles.appSettings : ''}`.trim()}
     >
       <div className={styles.chromeGlow} />
-      {!isGameRoute ? (
+      {showHeader ? (
         <header className={styles.header}>
           <div>
             <NavLink className={styles.logo} to="/">
               <img alt="" aria-hidden="true" className={styles.brandMark} src="/logo-notehunter.svg" />
               <span className={styles.logoCopy}>
-                <span className={styles.logoTitle}>{APP_NAME}</span>
+                <span className={styles.logoTitle}>{appName}</span>
                 <span className={styles.slogan}>{t('app.slogan')}</span>
               </span>
             </NavLink>
           </div>
           <nav className={styles.nav}>
             <NavLink className={getNavLinkClassName} to="/">
-              {APP_NAME}
+              {appName}
             </NavLink>
             <NavLink className={getNavLinkClassName} to="/library">
               {t('common.library')}
@@ -109,7 +111,7 @@ function AppShell() {
         </header>
       ) : null}
       <main
-        className={`${styles.main} ${isGameRoute ? styles.gameMain : ''} ${isHomeRoute ? styles.homeMain : ''} ${isSettingsRoute ? styles.settingsMain : ''}`.trim()}
+        className={`${styles.main} ${showHeader ? styles.mainWithHeader : ''} ${isResultRoute ? styles.resultMain : ''} ${isGameRoute ? styles.gameMain : ''} ${isHomeRoute ? styles.homeMain : ''} ${isSettingsRoute ? styles.settingsMain : ''}`.trim()}
       >
         <Routes>
           <Route element={<MenuPage />} path="/" />

@@ -7,20 +7,6 @@ import type { SongRecord } from '../types';
 import { formatSeconds } from '../utils/helpers';
 import styles from '../styles/App.module.css';
 
-function PlayIcon() {
-  return (
-    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path
-        d="M8 6.5v11l8.5-5.5L8 6.5Z"
-        fill="currentColor"
-        stroke="currentColor"
-        strokeLinejoin="round"
-        strokeWidth="1.4"
-      />
-    </svg>
-  );
-}
-
 function EditIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
@@ -81,6 +67,10 @@ export function SongLibraryPage() {
   const [query, setQuery] = useState('');
   const [editingId, setEditingId] = useState<string>();
   const [draftName, setDraftName] = useState('');
+
+  const startPlay = (songId: string) => {
+    navigate(`/play/${songId}`);
+  };
 
   const loadSongs = () => {
     listSongs().then((items) =>
@@ -145,12 +135,33 @@ export function SongLibraryPage() {
           const url = audioUrls[song.id];
           const renameInputSize = Math.min(Math.max(draftName.length || song.name.length, 14), 36);
           return (
-            <article className={styles.libraryRow} key={song.id}>
+            <article
+              className={styles.libraryRow}
+              key={song.id}
+              onClick={() => {
+                if (editingId === song.id) {
+                  return;
+                }
+                startPlay(song.id);
+              }}
+              onKeyDown={(event) => {
+                if (event.target !== event.currentTarget || editingId === song.id) {
+                  return;
+                }
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  startPlay(song.id);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+            >
               <div className={styles.libraryInfo}>
                 {editingId === song.id ? (
                   <input
                     autoFocus
                     className={styles.inlineInput}
+                    onClick={(event) => event.stopPropagation()}
                     size={renameInputSize}
                     onBlur={async () => {
                       await renameSong(song.id, draftName.trim() || song.name);
@@ -167,7 +178,8 @@ export function SongLibraryPage() {
                     <button
                       aria-label={t('common.rename')}
                       className={`${styles.secondaryButton} ${styles.libraryRenameButton}`}
-                      onClick={() => {
+                      onClick={(event) => {
+                        event.stopPropagation();
                         setEditingId(song.id);
                         setDraftName(song.name);
                       }}
@@ -182,21 +194,13 @@ export function SongLibraryPage() {
                   {t(`style.${song.style}`)} · {t(`mode.${song.mode}`)} · {t(`difficulty.${song.difficulty}`)} · Lv{song.level} · {formatSeconds(song.duration)}
                 </p>
               </div>
-              <audio controls src={url} />
+              <audio controls onClick={(event) => event.stopPropagation()} src={url} />
               <div className={styles.libraryActions}>
                 <button
-                  aria-label={t('common.play')}
-                  className={`${styles.secondaryButton} ${styles.iconButton}`}
-                  onClick={() => navigate(`/play/${song.id}`)}
-                  title={t('common.play')}
-                  type="button"
-                >
-                  <PlayIcon />
-                </button>
-                <button
                   aria-label={t('common.download')}
-                  className={`${styles.secondaryButton} ${styles.iconButton}`}
-                  onClick={() => {
+                  className={`${styles.secondaryButton} ${styles.iconButton} ${styles.libraryActionButton}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
                     if (!url) {
                       return;
                     }
@@ -212,8 +216,9 @@ export function SongLibraryPage() {
                 </button>
                 <button
                   aria-label={t('common.delete')}
-                  className={`${styles.secondaryButton} ${styles.iconButton} ${styles.dangerIconButton}`}
-                  onClick={async () => {
+                  className={`${styles.secondaryButton} ${styles.iconButton} ${styles.libraryActionButton} ${styles.dangerIconButton}`}
+                  onClick={async (event) => {
+                    event.stopPropagation();
                     await deleteSong(song.id);
                     pushToast(t('toast.songDeleted'));
                     loadSongs();

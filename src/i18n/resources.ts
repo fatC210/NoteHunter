@@ -2,7 +2,7 @@ export const resources = {
   'zh-CN': {
     translation: {
       app: {
-        title: 'NoteHunter',
+        title: '节奏格',
         slogan: 'AI 驱动的节奏游戏，每一首都是独一无二',
       },
       common: {
@@ -25,7 +25,7 @@ export const resources = {
         light: '浅色',
       },
       mode: {
-        blackbeat: '黑键冲刺',
+        blackbeat: '琴键块',
       },
       difficulty: {
         easy: '简单',
@@ -42,11 +42,11 @@ export const resources = {
         random: '随机',
       },
       menu: {
-        eyebrow: '单模式战役 / BlackBeat',
+        eyebrow: '单模式战役 / KeyBlock',
         subtitle: '从内置曲目起步，冲评级、解锁下一关，再把 AI 生成的专属歌曲一首首塞满你的曲库。',
         libraryCta: '查看曲库',
         modeTitle: '当前主玩法',
-        modeBlurb: '现在只有黑键冲刺，但首页不该只有一个按钮。这里把战役进度、难度梯度和生成状态都放到入口层。',
+        modeBlurb: '现在只有琴键块，但首页不该只有一个按钮。这里把战役进度、难度梯度和生成状态都放到入口层。',
         statUnlocked: '已解锁关卡',
         statSongs: '曲目库存',
         statRecords: '最佳记录',
@@ -138,7 +138,9 @@ export const resources = {
       settings: {
         title: '设置',
         apiKey: 'ElevenLabs API Key',
-        apiHint: '失去焦点后会自动验证',
+        apiHint: '',
+        apiPlaceholder: 'sk-******************',
+        apiValidating: '验证中...',
         apiValid: 'Key 有效',
         apiInvalid: 'Key 无效',
         language: '界面语言',
@@ -148,14 +150,16 @@ export const resources = {
         music: '音乐',
         sfx: '音效',
         bindings: '按键绑定',
-        bindingLane: '轨道 {{index}}',
+        bindingLane: '按键 {{index}}',
+        bindingRecording: '按下一个按键',
+        bindingPending: '点击外部自动保存',
         spaceKey: '空格',
         resetBindings: '恢复默认',
         resetAll: '清除所有本地数据',
       },
       help: {
         title: '帮助',
-        blackbeatTitle: '黑键冲刺',
+        blackbeatTitle: '琴键块',
         blackbeat: '按对应按键命中判定线的下落黑键。',
         blackbeatPattern: '{{difficulty}}：{{keys}}',
         gradeTitle: '评级与解锁',
@@ -177,7 +181,7 @@ export const resources = {
   'en-US': {
     translation: {
       app: {
-        title: 'NoteHunter',
+        title: 'Rhythm Grid',
         slogan: 'AI-driven rhythm play where every song is unique',
       },
       common: {
@@ -200,7 +204,7 @@ export const resources = {
         light: 'Light',
       },
       mode: {
-        blackbeat: 'BlackBeat',
+        blackbeat: 'KeyBlock',
       },
       difficulty: {
         easy: 'Easy',
@@ -217,7 +221,7 @@ export const resources = {
         random: 'Random',
       },
       menu: {
-        eyebrow: 'Single-Mode Campaign / BlackBeat',
+        eyebrow: 'Single-Mode Campaign / KeyBlock',
         subtitle: 'Start from the built-in tracks, climb the grade ladder, unlock the next stage, and fill your library with AI-generated songs.',
         libraryCta: 'Open Library',
         modeTitle: 'Current Core Mode',
@@ -313,7 +317,9 @@ export const resources = {
       settings: {
         title: 'Settings',
         apiKey: 'ElevenLabs API Key',
-        apiHint: 'Validated automatically on blur',
+        apiHint: '',
+        apiPlaceholder: 'sk-******************',
+        apiValidating: 'Validating...',
         apiValid: 'Key is valid',
         apiInvalid: 'Key is invalid',
         language: 'Language',
@@ -323,14 +329,16 @@ export const resources = {
         music: 'Music',
         sfx: 'SFX',
         bindings: 'Key bindings',
-        bindingLane: 'Lane {{index}}',
+        bindingLane: 'Key {{index}}',
+        bindingRecording: 'Press a key',
+        bindingPending: 'Click outside to save',
         spaceKey: 'Space',
         resetBindings: 'Restore defaults',
         resetAll: 'Clear all local data',
       },
       help: {
         title: 'Help',
-        blackbeatTitle: 'BlackBeat',
+        blackbeatTitle: 'KeyBlock',
         blackbeat: 'Press the mapped lane key when a tile reaches the judgment line.',
         blackbeatPattern: '{{difficulty}}: {{keys}}',
         gradeTitle: 'Grade & Unlock',

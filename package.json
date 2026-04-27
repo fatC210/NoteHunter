@@ -2,7 +2,7 @@
   "name": "notehunter",
   "private": true,
   "version": "0.1.0",
-  "description": "AI-driven rhythm game prototype based on the NoteHunter PRD.",
+  "description": "AI-driven rhythm game prototype based on the Rhythm Grid PRD.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

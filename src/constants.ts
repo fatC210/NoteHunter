@@ -10,8 +10,6 @@ import type {
   ThemeId,
 } from './types';
 
-export const APP_NAME = 'NoteHunter';
-
 export const MODES: Mode[] = ['blackbeat'];
 export const DIFFICULTIES: Difficulty[] = ['easy', 'hard', 'expert'];
 export const THEMES: ThemeId[] = ['dark-neon', 'violet-dawn'];
@@ -68,9 +66,9 @@ export const JUDGE_THRESHOLDS = {
 } as const;
 
 export const SCORE_FORMULA = {
-  perfect: (combo: number) => 100 + combo * 10,
-  good: (combo: number) => 60 + combo * 5,
-  ok: (combo: number) => 25 + combo * 2,
+  perfect: (perfectCombo: number) => 100 + perfectCombo * 10,
+  good: () => 60,
+  ok: () => 25,
   miss: () => 0,
 } as const;
 

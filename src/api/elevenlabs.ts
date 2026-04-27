@@ -58,7 +58,6 @@ export async function composeElevenLabsMusic(input: {
       prompt,
       music_length_ms: input.duration * 1000,
       model_id: 'music_v1',
-      force_instrumental: true,
       seed: Math.floor(Math.random() * 1_000_000),
       tags: [
         `${BPM_MAP[input.difficulty]} BPM`,

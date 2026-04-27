@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { DIFFICULTIES, MAX_LEVEL, SONG_STYLES } from '../constants';
 import { Modal } from '../components/Modal';
 import { LevelCard } from '../components/LevelCard';
@@ -14,6 +14,7 @@ import styles from '../styles/App.module.css';
 
 export function LevelSelectPage() {
   const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const mode = 'blackbeat';
   const [difficulty, setDifficulty] = useState<Difficulty>('easy');
@@ -28,6 +29,13 @@ export function LevelSelectPage() {
   const apiKeyStatus = useSettingsStore((state) => state.apiKeyStatus);
   const setLoadingMessage = useUiStore((state) => state.setLoadingMessage);
   const pushToast = useUiStore((state) => state.pushToast);
+  const requestedDifficulty = location.state && typeof location.state === 'object' ? (location.state as { difficulty?: Difficulty }).difficulty : undefined;
+
+  useEffect(() => {
+    if (requestedDifficulty && DIFFICULTIES.includes(requestedDifficulty)) {
+      setDifficulty(requestedDifficulty);
+    }
+  }, [requestedDifficulty]);
 
   useEffect(() => {
     let cancelled = false;

@@ -61,40 +61,82 @@
 }
 
 .gradeBadge {
+  --grade-from: var(--primary);
+  --grade-to: var(--secondary);
+  --grade-ink: var(--button-text);
+  --grade-glow: color-mix(in srgb, var(--secondary) 34%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: var(--grade-ink);
+}
+
+.gradeBadgePill {
   min-width: 72px;
   padding: 10px 12px;
   border-radius: 999px;
   font-family: var(--font-display);
+  background: linear-gradient(135deg, var(--grade-from), var(--grade-to));
+}
+
+.gradeBadgeHero {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  animation: none;
+}
+
+.gradeBadgeValue {
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 6.4vw, 4.8rem);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.08em;
+  color: #f2c14e;
+  background: none;
+  filter: none;
 }
 
 .gradeSSS,
 .gradeSS {
-  background: linear-gradient(135deg, #facc15, #f59e0b);
-  color: #2a1700;
+  --grade-from: #facc15;
+  --grade-to: #f59e0b;
+  --grade-ink: #2a1700;
+  --grade-glow: rgba(250, 204, 21, 0.5);
 }
 
 .gradeS {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: var(--button-text);
+  --grade-from: var(--primary);
+  --grade-to: var(--secondary);
+  --grade-ink: var(--button-text);
+  --grade-glow: color-mix(in srgb, var(--secondary) 58%, transparent);
 }
 
 .gradeA {
-  background: linear-gradient(135deg, #60a5fa, #38bdf8);
-  color: #06192f;
+  --grade-from: #60a5fa;
+  --grade-to: #38bdf8;
+  --grade-ink: #06192f;
+  --grade-glow: rgba(56, 189, 248, 0.42);
 }
 
 .gradeB {
-  background: linear-gradient(135deg, #34d399, #10b981);
-  color: #04221b;
+  --grade-from: #34d399;
+  --grade-to: #10b981;
+  --grade-ink: #04221b;
+  --grade-glow: rgba(16, 185, 129, 0.4);
 }
 
 .gradeC,
 .gradeD {
-  background: linear-gradient(135deg, #64748b, #334155);
-  color: #f8fafc;
+  --grade-from: #64748b;
+  --grade-to: #334155;
+  --grade-ink: #f8fafc;
+  --grade-glow: rgba(100, 116, 139, 0.34);
 }
 
 .levelCard {
