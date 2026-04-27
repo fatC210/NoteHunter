@@ -1,10 +1,12 @@
-# NoteHunter
+<h1 align="center">Rhythm Grid</h1>
 
-![NoteHunter Logo](public/logo-notehunter.svg)
+<p align="center">
+  <img src="public/Rhythm_Grid.png" alt="Rhythm Grid cover preview" width="900" />
+</p>
 
 ## ✨ What It Is
 
-**NoteHunter** is a single-player web rhythm game built around a compact but satisfying gameplay loop:
+**Rhythm Grid** is a single-player web rhythm game built around a compact but satisfying gameplay loop:
 
 1. Pick a difficulty and clear the current stage.
 2. Earn a high enough grade to qualify for the next stage.
@@ -136,4 +138,3 @@ This project is currently strongest as:
 ## 📄 Chinese README
 
 Prefer Chinese? See [README.zh-CN.md](README.zh-CN.md).
-

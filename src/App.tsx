@@ -23,7 +23,7 @@ function AppShell() {
   const language = useSettingsStore((state) => state.language);
   const setTheme = useSettingsStore((state) => state.setTheme);
   const setLanguage = useSettingsStore((state) => state.setLanguage);
-  const loadingMessage = useUiStore((state) => state.loadingMessage);
+  const loadingState = useUiStore((state) => state.loadingState);
   const { ready, error } = useBootstrap();
 
   useEffect(() => {
@@ -65,7 +65,7 @@ function AppShell() {
           </div>
           <nav className={styles.nav}>
             <NavLink className={getNavLinkClassName} to="/">
-              {appName}
+              {t('common.home')}
             </NavLink>
             <NavLink className={getNavLinkClassName} to="/library">
               {t('common.library')}
@@ -124,7 +124,7 @@ function AppShell() {
           <Route element={<HelpPage />} path="/help" />
         </Routes>
       </main>
-      {loadingMessage ? <LoadingOverlay label={loadingMessage} /> : null}
+      {loadingState ? <LoadingOverlay fullscreen={loadingState.fullscreen} label={loadingState.message} /> : null}
       <ToastViewport />
     </div>
   );

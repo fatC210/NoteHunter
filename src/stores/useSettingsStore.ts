@@ -36,7 +36,12 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
       setVolume: (key, value) => set({ [key]: value } as Pick<SettingsState, typeof key>),
-      setApiKey: (apiKey) => set({ apiKey }),
+      setApiKey: (apiKey) =>
+        set({
+          apiKey,
+          apiKeyStatus: apiKey.trim() ? 'idle' : initialState.apiKeyStatus,
+          apiKeyMessage: undefined,
+        }),
       setApiKeyStatus: (status, message) =>
         set({ apiKeyStatus: status, apiKeyMessage: message }),
       setKeyBinding: (bindingKey, index, code) =>
@@ -63,6 +68,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         sfxVolume: state.sfxVolume,
         musicVolume: state.musicVolume,
         apiKey: state.apiKey,
+        apiKeyStatus: state.apiKeyStatus,
+        apiKeyMessage: state.apiKeyMessage,
         keyBindings: state.keyBindings,
       }),
     },

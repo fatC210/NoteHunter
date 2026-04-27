@@ -6,18 +6,31 @@ interface ToastMessage {
   message: string;
 }
 
+interface LoadingState {
+  message: string;
+  fullscreen: boolean;
+}
+
 interface UiStore {
-  loadingMessage?: string;
+  loadingState?: LoadingState;
   toasts: ToastMessage[];
-  setLoadingMessage: (message?: string) => void;
+  setLoadingMessage: (message?: string, options?: { fullscreen?: boolean }) => void;
   pushToast: (message: string) => void;
   removeToast: (id: string) => void;
 }
 
 export const useUiStore = create<UiStore>((set) => ({
-  loadingMessage: undefined,
+  loadingState: undefined,
   toasts: [],
-  setLoadingMessage: (message) => set({ loadingMessage: message }),
+  setLoadingMessage: (message, options) =>
+    set({
+      loadingState: message
+        ? {
+            message,
+            fullscreen: Boolean(options?.fullscreen),
+          }
+        : undefined,
+    }),
   pushToast: (message) =>
     set((state) => ({
       toasts: [...state.toasts, { id: createId('toast'), message }],

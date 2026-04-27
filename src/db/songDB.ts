@@ -75,6 +75,10 @@ export async function renameSong(id: string, name: string): Promise<void> {
 
 export async function deleteSong(id: string): Promise<void> {
   const database = await getDatabase();
+  const song = await database.get(SONG_STORE, id);
+  if (song?.isBuiltIn && song.level === 1) {
+    return;
+  }
   await database.delete(SONG_STORE, id);
 }
 

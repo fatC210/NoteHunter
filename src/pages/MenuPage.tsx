@@ -8,7 +8,7 @@ import type { SongRecord } from '../types';
 import styles from '../styles/App.module.css';
 
 export function MenuPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const appName = t('app.title');
   const progress = useProgressStore((state) => state.progress.blackbeat);
@@ -48,6 +48,45 @@ export function MenuPage() {
     0,
   );
   const campaignProgress = Math.round((totalUnlocked / totalLevels) * 100);
+  const isEnglish = i18n.language === 'en-US';
+  const guideCopy = isEnglish
+    ? {
+        title: 'How to play',
+        lead:
+          'Start from any unlocked stage. Hit the mapped key at the judgment line, then earn S or above to open the next stage.',
+        rules: [
+          {
+            title: 'Hit timing',
+            text: 'Press the matching lane key exactly at the judgment line. A miss breaks your combo.',
+          },
+          {
+            title: 'Unlock rule',
+            text: 'Reach grade S or above on the current stage before the next one can unlock.',
+          },
+          {
+            title: 'Library growth',
+            text: `You can play ${songStats.builtIn} built-in tracks right away. Validate the API to generate more songs.`,
+          },
+        ],
+      }
+    : {
+        title: '玩法说明',
+        lead: '从任意已解锁关卡开始。黑块落到判定线时按对应键，单关达到 S 级及以上后，才能继续解锁下一关。',
+        rules: [
+          {
+            title: '判定时机',
+            text: '黑块落到判定线时按对应键，漏按会断连击。',
+          },
+          {
+            title: '解锁条件',
+            text: '当前关达到 S 级及以上，才能继续推进后续关卡。',
+          },
+          {
+            title: '曲库扩充',
+            text: `现在可直接游玩 ${songStats.builtIn} 首内置曲；验证 API 后可继续生成新歌。`,
+          },
+        ],
+      };
 
   const difficultyCards = DIFFICULTIES.map((difficulty) => {
     const entry = progress[difficulty];
@@ -73,36 +112,56 @@ export function MenuPage() {
   });
 
   return (
-    <section className={styles.menuLayout}>
+    <section className={isEnglish ? `${styles.menuLayout} ${styles.menuLayoutEnglish}` : styles.menuLayout}>
       <div className={styles.menuHeroGrid}>
         <div className={styles.menuHeroCard}>
-          <div className={styles.menuHeroCopy}>
-            <p className={styles.kicker}>{t('menu.eyebrow')}</p>
-            <h1 className={styles.menuHeadline}>{appName}</h1>
-          </div>
-          <div className={styles.heroActions}>
-            <button className={styles.primaryButton} onClick={() => navigate('/levels')} type="button">
-              {t('mode.blackbeat')}
-            </button>
-            <button className={styles.secondaryButton} onClick={() => navigate('/library')} type="button">
-              {t('menu.libraryCta')}
-            </button>
-          </div>
-          <div className={styles.menuStatRow}>
-            <article className={styles.menuStatCard}>
-              <span>{t('menu.statUnlocked')}</span>
-              <strong>
-                {totalUnlocked}/{totalLevels}
-              </strong>
-            </article>
-            <article className={styles.menuStatCard}>
-              <span>{t('menu.statSongs')}</span>
-              <strong>{songStats.total}</strong>
-            </article>
-            <article className={styles.menuStatCard}>
-              <span>{t('menu.statRecords')}</span>
-              <strong>{totalRecords}</strong>
-            </article>
+          <div className={styles.menuHeroBody}>
+            <div className={styles.menuHeroTop}>
+              <div className={styles.menuHeroLead}>
+                <div className={styles.menuHeroHeadingRow}>
+                  <div className={styles.menuHeroCopy}>
+                    <p className={styles.kicker}>{t('menu.eyebrow')}</p>
+                    <h1 className={styles.menuHeadline}>{appName}</h1>
+                  </div>
+                  <div className={styles.heroActions}>
+                    <button className={styles.primaryButton} onClick={() => navigate('/levels')} type="button">
+                      {t('mode.blackbeat')}
+                    </button>
+                    <button className={styles.secondaryButton} onClick={() => navigate('/library')} type="button">
+                      {t('menu.libraryCta')}
+                    </button>
+                  </div>
+                </div>
+                <article className={styles.menuIntroCard}>
+                  <strong className={styles.menuIntroTitle}>{guideCopy.title}</strong>
+                  <p className={styles.menuIntroLead}>{guideCopy.lead}</p>
+                  <div className={styles.menuRuleList}>
+                    {guideCopy.rules.map((rule) => (
+                      <article className={styles.menuRuleItem} key={rule.title}>
+                        <strong>{rule.title}</strong>
+                        <span>{rule.text}</span>
+                      </article>
+                    ))}
+                  </div>
+                </article>
+              </div>
+            </div>
+            <div className={styles.menuStatRow}>
+              <article className={styles.menuStatCard}>
+                <span>{t('menu.statUnlocked')}</span>
+                <strong>
+                  {totalUnlocked}/{totalLevels}
+                </strong>
+              </article>
+              <article className={styles.menuStatCard}>
+                <span>{t('menu.statSongs')}</span>
+                <strong>{songStats.total}</strong>
+              </article>
+              <article className={styles.menuStatCard}>
+                <span>{t('menu.statRecords')}</span>
+                <strong>{totalRecords}</strong>
+              </article>
+            </div>
           </div>
         </div>
 

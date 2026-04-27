@@ -4,6 +4,7 @@ import { DEFAULT_KEY_BINDINGS } from '../constants';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import type { Difficulty } from '../types';
 import { formatKeyCode } from '../utils/helpers';
+import { SelectField, type SelectFieldOption } from './SelectField';
 import styles from '../styles/Forms.module.css';
 
 const KEY_COUNT_OPTIONS: Record<Difficulty, number[]> = {
@@ -11,90 +12,6 @@ const KEY_COUNT_OPTIONS: Record<Difficulty, number[]> = {
   hard: [6, 7, 8],
   expert: [7, 8, 9],
 };
-
-interface BindingSelectOption {
-  label: string;
-  value: string;
-}
-
-interface BindingSelectProps {
-  label: string;
-  onChange: (value: string) => void;
-  options: BindingSelectOption[];
-  value: string;
-}
-
-function BindingSelect({ label, onChange, options, value }: BindingSelectProps) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const selectedOption = options.find((option) => option.value === value) ?? options[0];
-
-  useEffect(() => {
-    if (!open) {
-      return undefined;
-    }
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (rootRef.current?.contains(event.target as Node)) {
-        return;
-      }
-
-      setOpen(false);
-    };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpen(false);
-      }
-    };
-
-    window.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open]);
-
-  return (
-    <div className={styles.bindingSelectShell} ref={rootRef}>
-      <button
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        aria-label={label}
-        className={`${styles.bindingSelectTrigger} ${open ? styles.bindingSelectTriggerOpen : ''}`}
-        onClick={() => setOpen((current) => !current)}
-        type="button"
-      >
-        <span className={styles.bindingSelectValue}>{selectedOption.label}</span>
-        <span className={styles.bindingSelectChevron} />
-      </button>
-      {open ? (
-        <div aria-label={label} className={styles.bindingSelectMenu} role="listbox">
-          {options.map((option) => {
-            const active = option.value === value;
-
-            return (
-              <button
-                aria-selected={active}
-                className={`${styles.bindingSelectOption} ${active ? styles.bindingSelectOptionActive : ''}`}
-                key={option.value}
-                onClick={() => {
-                  onChange(option.value);
-                  setOpen(false);
-                }}
-                role="option"
-                type="button"
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-    </div>
-  );
-}
 
 export function KeyBindingEditor() {
   const { t } = useTranslation();
@@ -188,12 +105,12 @@ export function KeyBindingEditor() {
     setRecordingIndex(index);
     setPendingCode(null);
   };
-  const difficultyOptions: BindingSelectOption[] = [
+  const difficultyOptions: SelectFieldOption[] = [
     { value: 'easy', label: t('difficulty.easy') },
     { value: 'hard', label: t('difficulty.hard') },
     { value: 'expert', label: t('difficulty.expert') },
   ];
-  const keyCountOptions: BindingSelectOption[] = KEY_COUNT_OPTIONS[difficulty].map((count) => ({
+  const keyCountOptions: SelectFieldOption[] = KEY_COUNT_OPTIONS[difficulty].map((count) => ({
     value: String(count),
     label: String(count),
   }));
@@ -202,7 +119,7 @@ export function KeyBindingEditor() {
     <div className={styles.bindingEditor}>
       <div className={styles.bindingFilters}>
         <div className={styles.bindingFilterGroup}>
-          <BindingSelect
+          <SelectField
             label={t('settings.bindings')}
             onChange={(value) => {
               const next = value as Difficulty;
@@ -212,7 +129,7 @@ export function KeyBindingEditor() {
             options={difficultyOptions}
             value={difficulty}
           />
-          <BindingSelect
+          <SelectField
             label={t('gameplay.keyHints')}
             onChange={(value) => setKeyCount(Number(value))}
             options={keyCountOptions}

@@ -105,6 +105,10 @@ export interface GameResultPayload {
   completedLine: boolean;
 }
 
+export interface GamePageNavigationState {
+  autoStart?: boolean;
+}
+
 export interface GenerateSongInput {
   mode: Mode;
   difficulty: Difficulty;

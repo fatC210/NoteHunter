@@ -57,9 +57,7 @@
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--panel) 82%, white 18%), color-mix(in srgb, var(--panel-strong) 94%, transparent)),
     var(--panel-strong);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 30%, transparent),
-    0 12px 24px color-mix(in srgb, black 12%, transparent);
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -76,6 +74,10 @@
 }
 
 .bindingSelectValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--heading);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -107,15 +109,20 @@
   display: grid;
   gap: 6px;
   padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
   border-radius: 24px;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--panel-strong) 96%, white 4%), color-mix(in srgb, var(--panel) 92%, transparent)),
     var(--panel-strong);
-  box-shadow:
-    0 20px 44px color-mix(in srgb, black 28%, transparent),
-    inset 0 1px 0 color-mix(in srgb, white 14%, transparent);
+  box-shadow: none;
   backdrop-filter: blur(18px);
+}
+
+.bindingSelectMenuUp {
+  top: auto;
+  bottom: calc(100% + 10px);
 }
 
 .bindingSelectOption {
@@ -124,9 +131,12 @@
   padding: 10px 14px;
   border: 1px solid transparent;
   border-radius: 16px;
+  line-height: 1.35;
   color: var(--text);
   background: transparent;
   text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .bindingSelectOption:hover,

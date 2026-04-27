@@ -1,10 +1,12 @@
-# NoteHunter
+<h1 align="center">Rhythm Grid</h1>
 
-![NoteHunter Logo](public/logo-notehunter.svg)
+<p align="center">
+  <img src="public/Rhythm_Grid.png" alt="Rhythm Grid cover preview" width="900" />
+</p>
 
 ## ✨ 项目简介
 
-**NoteHunter** 是一个单人 Web 音乐节奏游戏，核心体验围绕一条紧凑但很完整的循环展开：
+**Rhythm Grid** 是一个单人 Web 音乐节奏游戏，核心体验围绕一条紧凑但很完整的循环展开：
 
 1. 选择难度并挑战当前关卡。
 2. 打到足够高的评级，获得下一关资格。
@@ -136,4 +138,3 @@ bun run dev
 ## 📄 English README
 
 如需英文说明，请查看 [README.md](README.md)。
-

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { JUDGE_THRESHOLDS, SCORE_FORMULA, UNLOCK_GRADE } from '../constants';
 import { getSong, updateSongBest } from '../db/songDB';
 import { unlockAudio } from '../engine/audio';
 import { useProgressStore } from '../stores/useProgressStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
-import type { BeatmapNote, GameResultPayload, JudgeResult, SongRecord } from '../types';
+import type { BeatmapNote, GamePageNavigationState, GameResultPayload, JudgeResult, SongRecord } from '../types';
 import { calculateAccuracy, calculateGrade } from '../utils/grade';
 import { formatKeyCode } from '../utils/helpers';
 import styles from '../styles/Game.module.css';
@@ -47,9 +47,11 @@ const createHitParticles = (): HitParticle[] =>
 
 export function GamePage() {
   const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const params = useParams();
   const songId = params.songId!;
+  const routeState = location.state as GamePageNavigationState | null;
   const [song, setSong] = useState<SongRecord>();
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -76,6 +78,7 @@ export function GamePage() {
   const hitEffectTimeoutsRef = useRef<number[]>([]);
   const feedbackPulseRef = useRef(0);
   const finishedRef = useRef(false);
+  const autoStartConsumedRef = useRef(false);
   const scoreRef = useRef(0);
   const comboRef = useRef(0);
   const maxComboRef = useRef(0);
@@ -96,6 +99,10 @@ export function GamePage() {
       setSong(data);
       notesRef.current = (data?.beatmap ?? []).map((note) => ({ ...note }));
     });
+  }, [songId]);
+
+  useEffect(() => {
+    autoStartConsumedRef.current = false;
   }, [songId]);
 
   useEffect(() => () => {
@@ -451,19 +458,8 @@ export function GamePage() {
     };
   }, [bindings, currentTime, paused, song, speed, started, thresholds.good, thresholds.ok, thresholds.perfect]);
 
-  if (!song) {
-    return <div className={styles.emptyState}>{t('gameplay.loadingSong')}</div>;
-  }
-
-  const laneBoardStyle: CSSProperties = {
-    gridTemplateColumns: `repeat(${laneCount}, minmax(0, 1fr))`,
-    ['--note-height' as string]: `${noteHeight}px`,
-    ['--row-gap' as string]: '2px',
-    ['--row-offset' as string]: rowOffset,
-  };
-
   const beginGame = async (): Promise<void> => {
-    if (started || countdownValue !== null) {
+    if (!song || started || countdownValue !== null) {
       return;
     }
 
@@ -481,6 +477,26 @@ export function GamePage() {
     audio.load();
     setCountdownAction('start');
     setCountdownValue(3);
+  };
+
+  useEffect(() => {
+    if (!song || !routeState?.autoStart || autoStartConsumedRef.current || started || countdownValue !== null) {
+      return;
+    }
+
+    autoStartConsumedRef.current = true;
+    void beginGame();
+  }, [countdownValue, routeState?.autoStart, song, started]);
+
+  if (!song) {
+    return <div className={styles.emptyState}>{t('gameplay.loadingSong')}</div>;
+  }
+
+  const laneBoardStyle: CSSProperties = {
+    gridTemplateColumns: `repeat(${laneCount}, minmax(0, 1fr))`,
+    ['--note-height' as string]: `${noteHeight}px`,
+    ['--row-gap' as string]: '2px',
+    ['--row-offset' as string]: rowOffset,
   };
 
   const togglePause = async (): Promise<void> => {

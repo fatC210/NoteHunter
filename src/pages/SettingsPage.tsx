@@ -64,6 +64,11 @@ export function SettingsPage() {
             <input
               className={styles.searchInput}
               onBlur={async () => {
+                if (!apiKey.trim()) {
+                  setApiKeyStatus('idle');
+                  return;
+                }
+
                 setApiKeyStatus('validating');
                 const result = await validateElevenLabsApiKey(apiKey);
                 setApiKeyStatus(result.valid ? 'valid' : 'invalid', result.message);

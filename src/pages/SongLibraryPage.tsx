@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { DIFFICULTIES } from '../constants';
 import { deleteSong, listSongs, renameSong } from '../db/songDB';
 import { useUiStore } from '../stores/useUiStore';
-import type { SongRecord } from '../types';
+import type { Difficulty, SongRecord } from '../types';
 import { formatSeconds } from '../utils/helpers';
 import styles from '../styles/App.module.css';
 
@@ -37,6 +38,31 @@ function DownloadIcon() {
   );
 }
 
+function PlayIcon() {
+  return (
+    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M8 6.2c0-1 1.1-1.6 1.9-1.1l8 5.3a1.3 1.3 0 0 1 0 2.2l-8 5.3A1.3 1.3 0 0 1 8 16.8V6.2Z" />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M7.5 5.5a1 1 0 0 1 1-1H10a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H8.5a1 1 0 0 1-1-1v-13ZM13 5.5a1 1 0 0 1 1-1h1.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H14a1 1 0 0 1-1-1v-13Z" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="5.5" stroke="currentColor" strokeWidth="1.7" />
+      <path d="m15.2 15.2 3.8 3.8" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7" />
+    </svg>
+  );
+}
+
 function DeleteIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
@@ -65,10 +91,22 @@ export function SongLibraryPage() {
   const [songs, setSongs] = useState<SongRecord[]>([]);
   const [audioUrls, setAudioUrls] = useState<Record<string, string>>({});
   const [query, setQuery] = useState('');
+  const [difficultyFilter, setDifficultyFilter] = useState<'all' | Difficulty>('all');
   const [editingId, setEditingId] = useState<string>();
   const [draftName, setDraftName] = useState('');
+  const [previewingId, setPreviewingId] = useState<string>();
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const allDifficultyLabel = i18n.resolvedLanguage === 'zh-CN' ? '\u5168\u90e8\u96be\u5ea6' : 'All difficulties';
+  const filterDifficultyLabel = i18n.resolvedLanguage === 'zh-CN' ? '\u6309\u96be\u5ea6\u7b5b\u9009' : 'Filter by difficulty';
 
   const startPlay = (songId: string) => {
+    if (previewAudioRef.current) {
+      previewAudioRef.current.pause();
+      previewAudioRef.current.currentTime = 0;
+      previewAudioRef.current = null;
+      setPreviewingId(undefined);
+    }
     navigate(`/play/${songId}`);
   };
 
@@ -83,6 +121,13 @@ export function SongLibraryPage() {
   }, []);
 
   useEffect(() => {
+    if (previewAudioRef.current) {
+      previewAudioRef.current.pause();
+      previewAudioRef.current.currentTime = 0;
+      previewAudioRef.current = null;
+      setPreviewingId(undefined);
+    }
+
     const nextAudioUrls = Object.fromEntries(
       songs.map((song) => [song.id, URL.createObjectURL(song.audioBlob)]),
     );
@@ -93,9 +138,69 @@ export function SongLibraryPage() {
     };
   }, [songs]);
 
+  useEffect(
+    () => () => {
+      if (previewAudioRef.current) {
+        previewAudioRef.current.pause();
+        previewAudioRef.current.currentTime = 0;
+        previewAudioRef.current = null;
+      }
+    },
+    [],
+  );
+
+  const togglePreview = async (songId: string, url?: string) => {
+    if (!url) {
+      return;
+    }
+
+    const currentAudio = previewAudioRef.current;
+    if (currentAudio && previewingId === songId) {
+      if (currentAudio.paused) {
+        await currentAudio.play();
+        setPreviewingId(songId);
+        return;
+      }
+
+      currentAudio.pause();
+      setPreviewingId(undefined);
+      return;
+    }
+
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+
+    const nextAudio = new Audio(url);
+    nextAudio.preload = 'auto';
+    nextAudio.onended = () => {
+      if (previewAudioRef.current === nextAudio) {
+        previewAudioRef.current = null;
+        setPreviewingId(undefined);
+      }
+    };
+
+    previewAudioRef.current = nextAudio;
+
+    try {
+      await nextAudio.play();
+      setPreviewingId(songId);
+    } catch {
+      if (previewAudioRef.current === nextAudio) {
+        previewAudioRef.current = null;
+      }
+      setPreviewingId(undefined);
+    }
+  };
+
   const filtered = useMemo(
     () =>
       songs.filter((song) => {
+        if (difficultyFilter !== 'all' && song.difficulty !== difficultyFilter) {
+          return false;
+        }
+
         const needle = query.trim().toLowerCase();
         if (!needle) {
           return true;
@@ -113,19 +218,56 @@ export function SongLibraryPage() {
           translatedDifficulty.includes(needle)
         );
       }),
-    [i18n.resolvedLanguage, query, songs, t],
+    [difficultyFilter, i18n.resolvedLanguage, query, songs, t],
   );
 
   return (
     <section className={styles.pageSection}>
       <div className={`${styles.pageHeader} ${styles.libraryHeader}`}>
-        <h2 className={styles.libraryTitle}>{t('library.title')}</h2>
-        <input
-          className={`${styles.searchInput} ${styles.librarySearchInput}`}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('library.search')}
-          value={query}
-        />
+        <div className={styles.libraryTitleGroup}>
+          <h2 className={styles.libraryTitle}>{t('library.title')}</h2>
+          <div className={styles.librarySearchDock}>
+            <button
+              aria-label={t('library.search')}
+              className={`${styles.secondaryButton} ${styles.iconButton} ${styles.librarySearchButton}`}
+              onClick={() => searchInputRef.current?.focus()}
+              title={t('library.search')}
+              type="button"
+            >
+              <SearchIcon />
+            </button>
+            <input
+              ref={searchInputRef}
+              className={`${styles.searchInput} ${styles.librarySearchInput}`}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('library.search')}
+              value={query}
+            />
+          </div>
+        </div>
+        <div
+          aria-label={filterDifficultyLabel}
+          className={`${styles.switchGroup} ${styles.libraryFilterGroup}`}
+          role="group"
+        >
+          <button
+            className={difficultyFilter === 'all' ? styles.switchActive : styles.switchButton}
+            onClick={() => setDifficultyFilter('all')}
+            type="button"
+          >
+            {allDifficultyLabel}
+          </button>
+          {DIFFICULTIES.map((difficulty) => (
+            <button
+              className={difficultyFilter === difficulty ? styles.switchActive : styles.switchButton}
+              key={difficulty}
+              onClick={() => setDifficultyFilter(difficulty)}
+              type="button"
+            >
+              {t(`difficulty.${difficulty}`)}
+            </button>
+          ))}
+        </div>
       </div>
       <div className={styles.libraryList}>
         {filtered.length === 0 ? (
@@ -191,11 +333,29 @@ export function SongLibraryPage() {
                   </div>
                 )}
                 <p className={styles.libraryMeta}>
-                  {t(`style.${song.style}`)} · {t(`mode.${song.mode}`)} · {t(`difficulty.${song.difficulty}`)} · Lv{song.level} · {formatSeconds(song.duration)}
+                  {t(`style.${song.style}`)}
+                  {' \u00b7 '}
+                  {t(`difficulty.${song.difficulty}`)}
+                  {' \u00b7 '}
+                  Lv{song.level}
+                  {' \u00b7 '}
+                  {formatSeconds(song.duration)}
                 </p>
               </div>
-              <audio controls onClick={(event) => event.stopPropagation()} src={url} />
               <div className={styles.libraryActions}>
+                <button
+                  aria-label={previewingId === song.id ? t('common.pausePreview') : t('common.preview')}
+                  aria-pressed={previewingId === song.id}
+                  className={`${styles.secondaryButton} ${styles.iconButton} ${styles.libraryActionButton} ${previewingId === song.id ? styles.libraryActionButtonActive : ''}`}
+                  onClick={async (event) => {
+                    event.stopPropagation();
+                    await togglePreview(song.id, url);
+                  }}
+                  title={previewingId === song.id ? t('common.pausePreview') : t('common.preview')}
+                  type="button"
+                >
+                  {previewingId === song.id ? <PauseIcon /> : <PlayIcon />}
+                </button>
                 <button
                   aria-label={t('common.download')}
                   className={`${styles.secondaryButton} ${styles.iconButton} ${styles.libraryActionButton}`}
@@ -214,20 +374,28 @@ export function SongLibraryPage() {
                 >
                   <DownloadIcon />
                 </button>
-                <button
-                  aria-label={t('common.delete')}
-                  className={`${styles.secondaryButton} ${styles.iconButton} ${styles.libraryActionButton} ${styles.dangerIconButton}`}
-                  onClick={async (event) => {
-                    event.stopPropagation();
-                    await deleteSong(song.id);
-                    pushToast(t('toast.songDeleted'));
-                    loadSongs();
-                  }}
-                  title={t('common.delete')}
-                  type="button"
-                >
-                  <DeleteIcon />
-                </button>
+                {!(song.isBuiltIn && song.level === 1) ? (
+                  <button
+                    aria-label={t('common.delete')}
+                    className={`${styles.secondaryButton} ${styles.iconButton} ${styles.libraryActionButton} ${styles.dangerIconButton}`}
+                    onClick={async (event) => {
+                      event.stopPropagation();
+                      if (previewingId === song.id && previewAudioRef.current) {
+                        previewAudioRef.current.pause();
+                        previewAudioRef.current.currentTime = 0;
+                        previewAudioRef.current = null;
+                        setPreviewingId(undefined);
+                      }
+                      await deleteSong(song.id);
+                      pushToast(t('toast.songDeleted'));
+                      loadSongs();
+                    }}
+                    title={t('common.delete')}
+                    type="button"
+                  >
+                    <DeleteIcon />
+                  </button>
+                ) : null}
               </div>
             </article>
           );

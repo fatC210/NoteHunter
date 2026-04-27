@@ -28,17 +28,94 @@
 .loadingCard {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  min-width: 240px;
   padding: 16px 18px;
 }
 
-.spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid color-mix(in srgb, var(--primary) 18%, transparent);
-  border-top-color: var(--primary);
+.loadingCardFullscreen {
+  min-width: min(360px, calc(100vw - 48px));
+  padding: 24px 26px;
+  border-color: color-mix(in srgb, var(--primary) 24%, var(--border));
+  background:
+    radial-gradient(circle at top, color-mix(in srgb, var(--primary) 14%, transparent), transparent 58%),
+    var(--panel-strong);
+  box-shadow:
+    0 24px 48px color-mix(in srgb, black 42%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--primary) 12%, transparent),
+    var(--card-glow);
+}
+
+.loadingVisual {
+  position: relative;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+}
+
+.loadingRing,
+.loadingRingAlt,
+.loadingCore {
+  position: absolute;
+  inset: 0;
   border-radius: 999px;
-  animation: spin 0.9s linear infinite;
+}
+
+.loadingRing {
+  border: 2px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  border-top-color: color-mix(in srgb, white 14%, var(--primary));
+  animation: spin 1s linear infinite;
+}
+
+.loadingRingAlt {
+  inset: 6px;
+  border: 2px solid transparent;
+  border-right-color: color-mix(in srgb, var(--accent) 80%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  animation: spinReverse 1.4s linear infinite;
+}
+
+.loadingCore {
+  inset: 12px;
+  background:
+    radial-gradient(circle, color-mix(in srgb, white 24%, var(--primary)) 0%, color-mix(in srgb, var(--primary) 86%, black 14%) 65%, transparent 100%);
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--primary) 42%, transparent),
+    0 0 26px color-mix(in srgb, var(--accent) 18%, transparent);
+  animation: loadingPulse 1.2s ease-in-out infinite;
+}
+
+.loadingCopy {
+  display: grid;
+  gap: 8px;
+}
+
+.loadingCopy p {
+  margin: 0;
+}
+
+.loadingBars {
+  display: inline-flex;
+  align-items: end;
+  gap: 4px;
+  height: 14px;
+}
+
+.loadingBars span {
+  width: 4px;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, white 22%, var(--primary)), color-mix(in srgb, var(--accent) 78%, black 10%));
+  transform-origin: center bottom;
+  animation: loadingBars 1s ease-in-out infinite;
+}
+
+.loadingBars span:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.loadingBars span:nth-child(3) {
+  animation-delay: 240ms;
 }
 
 .modalCard {
@@ -64,6 +141,7 @@
   --grade-from: var(--primary);
   --grade-to: var(--secondary);
   --grade-ink: var(--button-text);
+  --grade-letter: color-mix(in srgb, white 84%, var(--heading));
   --grade-glow: color-mix(in srgb, var(--secondary) 34%, transparent);
   display: inline-flex;
   align-items: center;
@@ -97,49 +175,60 @@
   font-weight: 800;
   line-height: 0.82;
   letter-spacing: -0.08em;
-  color: #f2c14e;
+  color: var(--grade-letter);
   background: none;
   filter: none;
 }
 
 .gradeSSS,
-.gradeSS {
+.gradeSS,
+.gradeS {
   --grade-from: #facc15;
   --grade-to: #f59e0b;
   --grade-ink: #2a1700;
+  --grade-letter: #f6c453;
   --grade-glow: rgba(250, 204, 21, 0.5);
-}
-
-.gradeS {
-  --grade-from: var(--primary);
-  --grade-to: var(--secondary);
-  --grade-ink: var(--button-text);
-  --grade-glow: color-mix(in srgb, var(--secondary) 58%, transparent);
 }
 
 .gradeA {
   --grade-from: #60a5fa;
-  --grade-to: #38bdf8;
-  --grade-ink: #06192f;
-  --grade-glow: rgba(56, 189, 248, 0.42);
+  --grade-to: #2563eb;
+  --grade-ink: #eff6ff;
+  --grade-letter: #7dd3fc;
+  --grade-glow: rgba(59, 130, 246, 0.42);
 }
 
 .gradeB {
   --grade-from: #34d399;
-  --grade-to: #10b981;
-  --grade-ink: #04221b;
+  --grade-to: #059669;
+  --grade-ink: #ecfdf5;
+  --grade-letter: #4ade80;
   --grade-glow: rgba(16, 185, 129, 0.4);
 }
 
-.gradeC,
-.gradeD {
-  --grade-from: #64748b;
-  --grade-to: #334155;
+.gradeC {
+  --grade-from: #c084fc;
+  --grade-to: #7c3aed;
   --grade-ink: #f8fafc;
+  --grade-letter: #d8b4fe;
+  --grade-glow: rgba(168, 85, 247, 0.36);
+}
+
+.gradeD {
+  --grade-from: #94a3b8;
+  --grade-to: #475569;
+  --grade-ink: #f8fafc;
+  --grade-letter: #cbd5e1;
   --grade-glow: rgba(100, 116, 139, 0.34);
 }
 
+.levelCardWrap {
+  position: relative;
+}
+
 .levelCard {
+  position: relative;
+  width: 100%;
   display: grid;
   gap: 12px;
   padding: 16px;
@@ -149,10 +238,31 @@
   color: var(--text);
   background: var(--panel);
   box-shadow: var(--card-glow);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+}
+
+.levelCard:hover,
+.levelCard:focus-visible {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  box-shadow:
+    0 18px 34px color-mix(in srgb, var(--primary) 16%, transparent),
+    var(--card-glow);
+}
+
+.levelCard[aria-disabled='true'] {
+  cursor: not-allowed;
 }
 
 .levelLocked {
-  opacity: 0.55;
+  opacity: 0.72;
 }
 
 .levelReady {
@@ -163,12 +273,116 @@
   background: color-mix(in srgb, var(--panel) 86%, transparent);
 }
 
+.levelUnlockGlow {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--primary));
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, transparent), transparent 58%),
+    var(--panel);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent),
+    0 0 28px color-mix(in srgb, var(--accent) 18%, transparent),
+    var(--card-glow);
+  animation: levelUnlockPulse 1.9s ease-in-out infinite;
+}
+
+.levelUnlockGlow::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: calc(var(--radius-card) - 1px);
+  background: linear-gradient(120deg, transparent 12%, color-mix(in srgb, white 20%, transparent) 48%, transparent 82%);
+  opacity: 0;
+  transform: translateX(-115%);
+  animation: levelUnlockSweep 2.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
 .levelHeader,
 .levelMeta {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+
+.levelDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--heading) 88%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--heading) 12%, transparent);
+}
+
+.levelLockIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 18px;
+  color: color-mix(in srgb, var(--heading) 74%, transparent);
+}
+
+.levelLockIcon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.levelGradeMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 18px;
+  color: var(--grade-letter, color-mix(in srgb, var(--heading) 86%, transparent));
+  text-shadow: 0 0 16px color-mix(in srgb, var(--grade-letter, var(--heading)) 18%, transparent);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  background: transparent;
+}
+
+.levelTooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  z-index: 5;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-radius: 14px;
+  color: var(--text);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--panel-strong) 94%, white 6%), color-mix(in srgb, var(--panel-strong) 96%, black 4%));
+  box-shadow:
+    0 18px 28px color-mix(in srgb, black 32%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--primary) 10%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 160ms ease,
+    transform 180ms ease;
+}
+
+.levelTooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-right: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  background: color-mix(in srgb, var(--panel-strong) 94%, black 6%);
+  transform: translate(-50%, -7px) rotate(45deg);
+}
+
+.levelCardWrap:hover .levelTooltip,
+.levelCardWrap:focus-within .levelTooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .toastViewport {
@@ -188,5 +402,89 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes spinReverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes loadingPulse {
+  0%,
+  100% {
+    transform: scale(0.84);
+    opacity: 0.72;
+  }
+
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes loadingBars {
+  0%,
+  100% {
+    transform: scaleY(0.42);
+    opacity: 0.52;
+  }
+
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes levelUnlockPulse {
+  0%,
+  100% {
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--primary));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent),
+      0 0 22px color-mix(in srgb, var(--accent) 14%, transparent),
+      var(--card-glow);
+  }
+
+  50% {
+    border-color: color-mix(in srgb, var(--accent) 72%, white 6%);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent),
+      0 0 34px color-mix(in srgb, var(--accent) 24%, transparent),
+      var(--card-glow);
+  }
+}
+
+@keyframes levelUnlockSweep {
+  0%,
+  18% {
+    opacity: 0;
+    transform: translateX(-115%);
+  }
+
+  38%,
+  62% {
+    opacity: 0.72;
+  }
+
+  82%,
+  100% {
+    opacity: 0;
+    transform: translateX(115%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levelCard,
+  .levelTooltip,
+  .levelUnlockGlow,
+  .levelUnlockGlow::after,
+  .loadingRing,
+  .loadingRingAlt,
+  .loadingCore,
+  .loadingBars span {
+    transition: none;
+    animation: none;
   }
 }

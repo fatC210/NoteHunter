@@ -1,8 +1,79 @@
-import { BPM_MAP } from '../constants';
 import type { Difficulty, Mode, SongStyle } from '../types';
 import { buildPrompt } from '../utils/helpers';
 
 const API_ROOT = 'https://api.elevenlabs.io/v1';
+
+function extractElevenLabsErrorMessage(payload: unknown): string | undefined {
+  if (!payload || typeof payload !== 'object') {
+    return undefined;
+  }
+
+  if ('detail' in payload) {
+    const { detail } = payload as { detail?: unknown };
+    if (typeof detail === 'string' && detail.trim()) {
+      return detail;
+    }
+
+    if (Array.isArray(detail)) {
+      const messages = detail
+        .map((item) => {
+          if (!item || typeof item !== 'object') {
+            return undefined;
+          }
+
+          if ('msg' in item && typeof item.msg === 'string' && item.msg.trim()) {
+            return item.msg;
+          }
+
+          if ('message' in item && typeof item.message === 'string' && item.message.trim()) {
+            return item.message;
+          }
+
+          return undefined;
+        })
+        .filter((message): message is string => Boolean(message));
+
+      if (messages.length > 0) {
+        return messages.join('; ');
+      }
+    }
+
+    if (detail && typeof detail === 'object' && 'message' in detail) {
+      const { message } = detail as { message?: unknown };
+      if (typeof message === 'string' && message.trim()) {
+        return message;
+      }
+    }
+  }
+
+  if ('message' in payload) {
+    const { message } = payload as { message?: unknown };
+    if (typeof message === 'string' && message.trim()) {
+      return message;
+    }
+  }
+
+  return undefined;
+}
+
+async function readElevenLabsError(response: Response): Promise<string> {
+  const rawText = await response.text();
+  if (!rawText.trim()) {
+    return `ElevenLabs request failed with HTTP ${response.status}`;
+  }
+
+  try {
+    const payload = JSON.parse(rawText) as unknown;
+    const parsedMessage = extractElevenLabsErrorMessage(payload);
+    if (parsedMessage) {
+      return `ElevenLabs request failed with HTTP ${response.status}: ${parsedMessage}`;
+    }
+  } catch {
+    // Fall back to the raw body when the error response is not JSON.
+  }
+
+  return `ElevenLabs request failed with HTTP ${response.status}: ${rawText}`;
+}
 
 export async function validateElevenLabsApiKey(apiKey: string): Promise<{
   valid: boolean;
@@ -58,21 +129,13 @@ export async function composeElevenLabsMusic(input: {
       prompt,
       music_length_ms: input.duration * 1000,
       model_id: 'music_v1',
-      seed: Math.floor(Math.random() * 1_000_000),
-      tags: [
-        `${BPM_MAP[input.difficulty]} BPM`,
-        input.mode,
-        input.difficulty,
-        input.style,
-        `level-${input.level}`,
-      ],
+      force_instrumental: true,
     }),
     signal: input.signal,
   });
 
   if (!response.ok) {
-    const text = await response.text();
-    throw new Error(text || `ElevenLabs request failed with ${response.status}`);
+    throw new Error(await readElevenLabsError(response));
   }
 
   return response.blob();
